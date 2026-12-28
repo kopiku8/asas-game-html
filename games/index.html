@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Galeri 6 Demo Game HTML — Bandingkan Hasil Pelajar!</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E" />
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100dvh;padding:20px 16px 40px;background:radial-gradient(circle at 10% 10%,#dbeafe,#eef4ff 48%,#f3e8ff);color:#172033;font-family:ui-rounded,"Nunito","Segoe UI",system-ui,sans-serif;line-height:1.48}
+  .wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border:2px solid #d7e2f3;border-radius:22px;padding:18px 22px;box-shadow:0 16px 36px -20px rgba(30,58,138,.28)}
+  h1{margin:0;font-size:clamp(1.4rem,3vw,2.1rem);letter-spacing:-.02em}
+  .grad{background:linear-gradient(120deg,#2563eb,#7c3aed,#ec4899);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{margin:4px 0 0;color:#4b5a74;font-size:.95rem}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;font-weight:800;font-size:.86rem;text-decoration:none;border:none;cursor:pointer;transition:.14s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn-back{background:#eff6ff;color:#2563eb;border:2px solid #bfdbfe}
+  .btn-play{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;width:100%;justify-content:center}
+  .btn-boss{background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff;width:100%;justify-content:center}
+  .btn-soft{background:#f8fafc;color:#334155;border:1.5px solid #cbd5e1;padding:7px 12px;font-size:.78rem}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .card{background:#fff;border:2px solid #d7e2f3;border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 26px -18px rgba(30,58,138,.25);transition:.18s}
+  .card:hover{transform:translateY(-4px);border-color:#2563eb}
+  .card.boss{border-color:#f59e0b;background:linear-gradient(180deg,#fffbeb 0%,#ffffff 45%)}
+  .head{display:flex;align-items:center;justify-content:space-between}
+  .icon{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:1.8rem;background:#eff6ff}
+  .tag{padding:4px 10px;border-radius:999px;font-size:.74rem;font-weight:800}
+  .easy{background:#d1fae5;color:#059669}
+  .med{background:#fef3c7;color:#b45309}
+  .adv{background:#ede9fe;color:#6d28d9}
+  h2{margin:0;font-size:1.15rem}
+  .desc{margin:0;font-size:.88rem;color:#4b5a74;flex:1}
+  .features{margin:0;padding-left:18px;font-size:.8rem;color:#334155}
+  .note{background:#fff;border:2px dashed #93c5fd;border-radius:18px;padding:14px 18px;font-size:.88rem;color:#334155;display:flex;gap:10px;align-items:flex-start}
+  @media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:580px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>🎮 Galeri <span class="grad">6 Demo Game HTML</span></h1>
+      <p class="sub">Contoh hasil siap daripada 5 prompt popular + 1 prompt advance Google Sheets — sesuai untuk dibanding dengan hasil pelajar!</p>
+    </div>
+    <a class="btn btn-back" href="../index.html">← Kembali Ke Slide</a>
+  </header>
+
+  <div class="note">
+    <div style="font-size:1.3rem">💡</div>
+    <div><strong>Tips Guru:</strong> Buka mana-mana demo ini di skrin projektor untuk tunjuk contoh hasil sasaran, atau minta pelajar bandingkan reka bentuk warna, bunyi, kawalan telefon &amp; kuasa tambahan game ciptaan mereka dengan versi demo ini!</div>
+  </div>
+
+  <main class="grid">
+    <article class="card">
+      <div class="head"><div class="icon">🐍</div><span class="tag easy">Mudah ⭐</span></div>
+      <h2>1. Ular Neon (Snake)</h2>
+      <p class="desc">Ular berkilau di atas grid neon dengan buah emas bonus dan kelajuan bertahap.</p>
+      <ul class="features">
+        <li>Arrow / WASD / Swipe / D-Pad telefon</li>
+        <li>Buah emas bonus (+30, 6 saat)</li>
+        <li>Bunyi Web Audio &amp; rekod <code>localStorage</code></li>
+      </ul>
+      <a class="btn btn-play" href="./ular-neon.html">▶ Main Demo</a>
+    </article>
+
+    <article class="card">
+      <div class="head"><div class="icon" style="background:#f3e8ff">🚀</div><span class="tag easy">Mudah ⭐</span></div>
+      <h2>2. Roket Terbang (Flappy)</h2>
+      <p class="desc">Satu sentuhan untuk lonjak roket comel melepasi tiang laser angkasa.</p>
+      <ul class="features">
+        <li>Tap skrin / Klik / kekunci Space</li>
+        <li>Bintang &amp; nebula parallax lembut</li>
+        <li>Sistem pingat Gangsa, Perak &amp; Emas</li>
+      </ul>
+      <a class="btn btn-play" href="./roket-terbang.html">▶ Main Demo</a>
+    </article>
+
+    <article class="card">
+      <div class="head"><div class="icon" style="background:#fef3c7">🧱</div><span class="tag med">Sederhana ⭐⭐</span></div>
+      <h2>3. Pecah Bata Angkasa</h2>
+      <p class="desc">Breakout klasik dengan 3 tahap warna-warni, bata keras &amp; power-up jatuh!</p>
+      <ul class="features">
+        <li>Drag jari / Tetikus / Arrow</li>
+        <li>Multi-ball, Papan Lebar &amp; +1 Nyawa</li>
+        <li>3 tahap + kesan partikel pecah</li>
+      </ul>
+      <a class="btn btn-play" href="./pecah-bata.html">▶ Main Demo</a>
+    </article>
+
+    <article class="card">
+      <div class="head"><div class="icon" style="background:#fce7f3">🧠</div><span class="tag easy">Mudah ⭐</span></div>
+      <h2>4. Padanan Kad Memori</h2>
+      <p class="desc">Uji ingatan pantas dengan animasi kad pusing 3D, 3 tema emoji &amp; kombo.</p>
+      <ul class="features">
+        <li>Haiwan, Buah &amp; Angkasa</li>
+        <li>Tahap 4×3, 4×4 &amp; 6×4</li>
+        <li>Timer, rekod terbaik &amp; konfeti menang</li>
+      </ul>
+      <a class="btn btn-play" href="./kad-memori.html">▶ Main Demo</a>
+    </article>
+
+    <article class="card">
+      <div class="head"><div class="icon" style="background:#e0f2fe">☄️</div><span class="tag med">Sederhana ⭐⭐</span></div>
+      <h2>5. Tembak Meteor</h2>
+      <p class="desc">Space shooter auto-fire dengan gelombang meteor, power-up &amp; Boss Meteor!</p>
+      <ul class="features">
+        <li>Auto-fire mesra telefon pintar</li>
+        <li>Triple Shot &amp; Shield pelindung</li>
+        <li>Boss Meteor muncul setiap 30 saat</li>
+      </ul>
+      <a class="btn btn-play" href="./tembak-meteor.html">▶ Main Demo</a>
+    </article>
+
+    <article class="card boss">
+      <div class="head"><div class="icon" style="background:#fde68a">🏆</div><span class="tag adv">Boss Advance ⭐⭐⭐</span></div>
+      <h2>6. Kuiz Kilat Online</h2>
+      <p class="desc">Game kuiz 60 saat dengan Kod Bilik &amp; Papan Pendahulu Live guna Google Sheets!</p>
+      <ul class="features">
+        <li>Avatar emoji, kod bilik &amp; streak x2</li>
+        <li>Mod Demo Lokal sedia main terus</li>
+        <li>Siap kod <code>Code.gs</code> + panduan setup</li>
+      </ul>
+      <div style="display:flex;flex-direction:column;gap:7px">
+        <a class="btn btn-boss" href="./kuiz-kilat-online.html">▶ Main Demo Online</a>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">
+          <a class="btn btn-soft" href="./google-sheets-setup/PANDUAN-SHEET.md">📄 Panduan Sheet</a>
+          <a class="btn btn-soft" href="./google-sheets-setup/Code.gs">⚙️ Kod Code.gs</a>
+        </div>
+      </div>
+    </article>
+  </main>
+</div>
+</body>
+</html>

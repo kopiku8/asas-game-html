@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>Tembak Meteor — Demo Game HTML</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%E2%98%84%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;background:radial-gradient(circle at 50% 0%,#3b0764,#060814 68%);color:#f8fafc;font-family:ui-rounded,"Segoe UI",system-ui,sans-serif}
+  .wrap{width:min(460px,100%);display:flex;flex-direction:column;gap:9px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .back{color:#f9a8d4;text-decoration:none;font-weight:800;font-size:.84rem;padding:6px 12px;border-radius:999px;background:rgba(236,72,153,.18);border:1px solid rgba(244,114,182,.4)}
+  h1{margin:0;font-size:1.25rem;color:#38bdf8}
+  .btn-sub{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:6px 12px;cursor:pointer}
+  .hud{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .pill{background:rgba(15,23,42,.86);border:1px solid rgba(56,189,248,.35);border-radius:12px;padding:7px;text-align:center}
+  .pill small{display:block;font-size:.66rem;color:#94a3b8;font-weight:700;text-transform:uppercase}
+  .pill strong{font-size:1.05rem}
+  .stage{position:relative;border-radius:18px;overflow:hidden;border:3px solid rgba(56,189,248,.5);box-shadow:0 20px 50px rgba(0,0,0,.6)}
+  canvas{display:block;width:100%;height:auto;aspect-ratio:3/4;background:#040611;touch-action:none}
+  .ov{position:absolute;inset:0;background:rgba(4,6,17,.8);backdrop-filter:blur(4px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:10px}
+  .ov.hide{display:none}
+  .btn-play{border:none;border-radius:999px;padding:11px 26px;font-weight:900;font-size:1rem;cursor:pointer;color:#fff;background:linear-gradient(135deg,#06b6d4,#8b5cf6);font-family:inherit}
+  .boss-bar{height:10px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;display:none;border:1px solid rgba(244,63,94,.5)}
+  .boss-bar.show{display:block}
+  .boss-fill{height:100%;width:100%;background:linear-gradient(90deg,#f43f5e,#f59e0b);transition:width .08s}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="./index.html">← Galeri Demo</a>
+    <h1>☄️ Tembak Meteor</h1>
+    <button class="btn-sub" id="btnMute">🔊</button>
+  </div>
+  <div class="hud">
+    <div class="pill"><small>Skor</small><strong id="score">0</strong></div>
+    <div class="pill"><small>Rekod</small><strong id="best">0</strong></div>
+    <div class="pill"><small>Status</small><strong id="status">🛡️ 0</strong></div>
+  </div>
+  <div class="boss-bar" id="bossBar"><div class="boss-fill" id="bossFill"></div></div>
+  <div class="stage">
+    <canvas id="c" width="400" height="530"></canvas>
+    <div class="ov" id="ov">
+      <div style="font-size:2.5rem" id="ovIcon">☄️</div>
+      <h2 style="margin:0;color:#38bdf8" id="ovTitle">Tembak Meteor</h2>
+      <p style="margin:0;font-size:.86rem;color:#cbd5e1;max-width:290px" id="ovDesc">Laser menembak automatik! Seret kapal guna jari, tetikus atau WASD / Arrow. Kutip power-up <strong>🔱 Triple Shot</strong> &amp; <strong>🛡️ Shield</strong>. Boss Meteor muncul setiap 30 saat!</p>
+      <button class="btn-play" id="btnStart">▶ Mula Beraksi!</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+const elScore = document.getElementById('score'), elBest = document.getElementById('best'), elStatus = document.getElementById('status');
+const bossBar = document.getElementById('bossBar'), bossFill = document.getElementById('bossFill'), ov = document.getElementById('ov');
+let ship, bullets, meteors, powerups, parts, stars, score=0, best=0, frame=0, running=false, muted=false, shake=0, boss=null, keys={}, raf=null;
+
+try { best = Number(localStorage.getItem('demo_shooter_best') || 0); } catch(e){}
+elBest.textContent = best;
+
+function beep(f=620, d=0.05, t='square', vol=0.035){
+  if(muted) return;
+  try{
+    const a=new (AudioContext||webkitAudioContext)(), o=a.createOscillator(), g=a.createGain();
+    o.type=t; o.frequency.value=f; g.gain.setValueAtTime(vol,a.currentTime); g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);
+    o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime+d);
+  }catch(e){}
+}
+
+function boom(x,y,col,n=12){
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2, s=1+Math.random()*3.8;
+    parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:20+Math.random()*14,c:col});
+  }
+}
+
+function start(){
+  stars = Array.from({length:55},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:0.8+Math.random()*1.8,v:1+Math.random()*2.5}));
+  ship = { x:c.width/2, y:c.height-62, shield:0, tripleUntil:0 };
+  bullets=[]; meteors=[]; powerups=[]; parts=[]; boss=null;
+  score=0; frame=0; shake=0; running=true;
+  elScore.textContent=0; elStatus.textContent='Normal'; bossBar.classList.remove('show');
+  ov.classList.add('hide');
+  if(raf) cancelAnimationFrame(raf);
+  loop();
+}
+
+function end(){
+  running=false; shake=12; beep(140,0.3,'sawtooth',0.08);
+  if(score>best){ best=score; elBest.textContent=best; try{localStorage.setItem('demo_shooter_best',String(best));}catch(e){} }
+  document.getElementById('ovIcon').textContent='💥';
+  document.getElementById('ovTitle').textContent='Kapal Terkena Meteor!';
+  document.getElementById('ovDesc').textContent=`Skor anda: ${score} • Rekod terbaik: ${best}`;
+  document.getElementById('btnStart').textContent='↻ Main Semula';
+  bossBar.classList.remove('show');
+  ov.classList.remove('hide');
+}
+
+function update(){
+  frame++;
+  stars.forEach(s=>{ s.y+=s.v; if(s.y>c.height){ s.y=0; s.x=Math.random()*c.width; } });
+
+  if(keys.ArrowLeft||keys.a) ship.x-=5.5;
+  if(keys.ArrowRight||keys.d) ship.x+=5.5;
+  if(keys.ArrowUp||keys.w) ship.y-=4.5;
+  if(keys.ArrowDown||keys.s) ship.y+=4.5;
+  ship.x = Math.max(24, Math.min(c.width-24, ship.x));
+  ship.y = Math.max(90, Math.min(c.height-32, ship.y));
+
+  // Auto-fire
+  const triple = performance.now() < ship.tripleUntil;
+  if (frame % 11 === 0){
+    if (triple){
+      bullets.push({x:ship.x,y:ship.y-20,vx:0,vy:-9},{x:ship.x-12,y:ship.y-14,vx:-1.4,vy:-8.8},{x:ship.x+12,y:ship.y-14,vx:1.4,vy:-8.8});
+    } else bullets.push({x:ship.x,y:ship.y-20,vx:0,vy:-9});
+    beep(triple?740:640,0.04,'triangle',0.025);
+  }
+
+  // Status text
+  const partsTxt = [];
+  if (ship.shield > 0) partsTxt.push(`🛡️${ship.shield}`);
+  if (triple) partsTxt.push('🔱3x');
+  elStatus.textContent = partsTxt.join(' ') || 'Normal';
+
+  // Spawn meteor
+  const spawnRate = Math.max(20, 42 - Math.floor(score/150));
+  if (!boss && frame % spawnRate === 0){
+    const big = Math.random() < 0.28;
+    const hp = big ? 3 : 1;
+    meteors.push({ x:26+Math.random()*(c.width-52), y:-30, r:big?24:15, vy:big?1.9:2.8+Math.random()*1.2, hp, maxHp:hp });
+  }
+
+  // Boss meteor setiap 30 saat (~1800 frame)
+  if (!boss && frame > 0 && frame % 1650 === 0){
+    boss = { x:c.width/2, y:-55, targetY:86, r:44, hp:35 + Math.floor(score/40), maxHp:35 + Math.floor(score/40), vx:2.1 };
+    bossBar.classList.add('show');
+    beep(220,0.3,'sawtooth',0.06);
+  }
+
+  if (boss){
+    if (boss.y < boss.targetY) boss.y += 1.5;
+    else {
+      boss.x += boss.vx;
+      if (boss.x < 52 || boss.x > c.width-52) boss.vx *= -1;
+      if (frame % 62 === 0){
+        meteors.push({ x:boss.x, y:boss.y+36, r:13, vy:3.8, hp:1, maxHp:1 });
+      }
+    }
+    bossFill.style.width = Math.max(0, boss.hp/boss.maxHp*100)+'%';
+  }
+
+  bullets.forEach(b=>{ b.x+=b.vx; b.y+=b.vy; });
+  bullets = bullets.filter(b => b.y > -20 && b.x > -20 && b.x < c.width+20);
+
+  meteors.forEach(m => m.y += m.vy);
+  for (let bi=bullets.length-1; bi>=0; bi--){
+    const b = bullets[bi];
+    let hit = false;
+    if (boss && Math.hypot(b.x-boss.x, b.y-boss.y) < boss.r){
+      boss.hp--; hit=true; boom(b.x,b.y,'#fb923c',4);
+      if (boss.hp <= 0){
+        score += 200; elScore.textContent=score;
+        boom(boss.x,boss.y,'#fde047',32); shake=10;
+        powerups.push({x:boss.x,y:boss.y,kind:'shield'});
+        boss=null; bossBar.classList.remove('show');
+        beep(920,0.28,'sine',0.08);
+      }
+    }
+    if (!hit){
+      for (let mi=meteors.length-1; mi>=0; mi--){
+        const m = meteors[mi];
+        if (Math.hypot(b.x-m.x, b.y-m.y) < m.r + 4){
+          m.hp--; hit=true;
+          if (m.hp <= 0){
+            score += m.maxHp>1 ? 30 : 10; elScore.textContent=score;
+            boom(m.x,m.y,m.maxHp>1?'#fb923c':'#f43f5e',12);
+            beep(280,0.06,'sawtooth',0.04); shake=Math.max(shake,3);
+            if (Math.random()<0.14) powerups.push({x:m.x,y:m.y,kind:Math.random()<0.5?'triple':'shield'});
+            meteors.splice(mi,1);
+          } else beep(440,0.03,'square',0.025);
+          break;
+        }
+      }
+    }
+    if (hit) bullets.splice(bi,1);
+  }
+
+  for (let mi=meteors.length-1; mi>=0; mi--){
+    const m = meteors[mi];
+    if (Math.hypot(ship.x-m.x, ship.y-m.y) < m.r + 16){
+      meteors.splice(mi,1); boom(m.x,m.y,'#f87171',14);
+      if (ship.shield>0){ ship.shield--; shake=6; beep(360,0.12,'triangle',0.06); }
+      else { end(); return; }
+    } else if (m.y > c.height + 40) meteors.splice(mi,1);
+  }
+
+  powerups.forEach(p=>p.y+=2.1);
+  powerups = powerups.filter(p=>{
+    if (Math.hypot(ship.x-p.x, ship.y-p.y) < 30){
+      if (p.kind==='shield') ship.shield = Math.min(3, ship.shield+1);
+      else ship.tripleUntil = performance.now() + 8000;
+      beep(860,0.12,'sine',0.07);
+      return false;
+    }
+    return p.y < c.height + 24;
+  });
+
+  parts = parts.filter(p=>p.l>0);
+  parts.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.l--; });
+  if (shake>0) shake *= 0.85;
+}
+
+function draw(){
+  ctx.save();
+  if (shake>0.4) ctx.translate((Math.random()-0.5)*shake, (Math.random()-0.5)*shake);
+  ctx.fillStyle='#040611'; ctx.fillRect(0,0,c.width,c.height);
+  ctx.fillStyle='#e2e8f0';
+  stars.forEach(s=>{ ctx.globalAlpha=0.55; ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill(); });
+  ctx.globalAlpha=1;
+
+  // Laser
+  ctx.save(); ctx.shadowColor='#38bdf8'; ctx.shadowBlur=10; ctx.fillStyle='#7dd3fc';
+  bullets.forEach(b=>{ ctx.fillRect(b.x-2.5, b.y-10, 5, 16); });
+  ctx.restore();
+
+  // Meteor
+  meteors.forEach(m=>{
+    ctx.save(); ctx.fillStyle=m.maxHp>1?'#b45309':'#64748b'; ctx.strokeStyle=m.maxHp>1?'#fbbf24':'#cbd5e1'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(m.x,m.y,m.r,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    if(m.maxHp>1){ ctx.fillStyle='#fff'; ctx.font='bold 12px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(m.hp,m.x,m.y); }
+    ctx.restore();
+  });
+
+  // Boss Meteor
+  if (boss){
+    ctx.save(); ctx.shadowColor='#f43f5e'; ctx.shadowBlur=22;
+    ctx.fillStyle='#9f1239'; ctx.strokeStyle='#fbbf24'; ctx.lineWidth=4;
+    ctx.beginPath(); ctx.arc(boss.x,boss.y,boss.r,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.font='34px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('☄️',boss.x,boss.y);
+    ctx.restore();
+  }
+
+  // Powerups
+  ctx.font='20px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  powerups.forEach(p=>ctx.fillText(p.kind==='shield'?'🛡️':'🔱', p.x, p.y));
+
+  // Kapal pemain
+  ctx.save();
+  if (ship.shield>0){
+    ctx.strokeStyle='rgba(56,189,248,0.8)'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.arc(ship.x,ship.y,28,0,Math.PI*2); ctx.stroke();
+  }
+  ctx.font='30px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('🚀', ship.x, ship.y);
+  ctx.restore();
+
+  parts.forEach(p=>{ ctx.globalAlpha=p.l/34; ctx.fillStyle=p.c; ctx.fillRect(p.x-2,p.y-2,4,4); });
+  ctx.restore();
+}
+
+function loop(){ if(!running) return; update(); draw(); if(running) raf=requestAnimationFrame(loop); }
+
+function movePtr(cx, cy){
+  const r = c.getBoundingClientRect();
+  ship.x = ((cx-r.left)/r.width)*c.width;
+  ship.y = ((cy-r.top)/r.height)*c.height;
+}
+c.addEventListener('mousemove', e=>{ if(running) movePtr(e.clientX, e.clientY); });
+c.addEventListener('touchmove', e=>{ if(running && e.touches[0]) movePtr(e.touches[0].clientX, e.touches[0].clientY); }, {passive:true});
+document.addEventListener('keydown', e=>{ keys[e.key]=true; if(e.key===' '&&!running) start(); });
+document.addEventListener('keyup', e=>{ keys[e.key]=false; });
+document.getElementById('btnStart').onclick = start;
+document.getElementById('btnMute').onclick = e=>{ muted=!muted; e.target.textContent=muted?'🔇':'🔊'; };
+
+stars = Array.from({length:45},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:1.2,v:0}));
+ship = { x:c.width/2, y:c.height-62, shield:0, tripleUntil:0 };
+bullets=[]; meteors=[]; powerups=[]; parts=[]; draw();
+</script>
+</body>
+</html>

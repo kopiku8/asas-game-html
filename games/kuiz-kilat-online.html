@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kuiz Kilat Online (Google Sheets) — Demo Boss Level</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%8F%86%3C/text%3E%3C/svg%3E" />
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100dvh;padding:16px;background:radial-gradient(circle at 15% 10%,#fef3c7,#ede9fe 52%,#dbeafe);color:#1e293b;font-family:ui-rounded,"Segoe UI",system-ui,sans-serif}
+  .wrap{max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .back{color:#6d28d9;text-decoration:none;font-weight:800;font-size:.85rem;padding:6px 12px;border-radius:999px;background:#fff;border:2px solid #ddd6fe}
+  h1{margin:0;font-size:1.35rem;color:#5b21b6}
+  .badge{padding:5px 11px;border-radius:999px;font-size:.75rem;font-weight:800;background:#fef3c7;color:#b45309;border:1px solid #fcd34d}
+  .badge.online{background:#d1fae5;color:#047857;border-color:#6ee7b7}
+  .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;align-items:start}
+  .card{background:#fff;border:2px solid #e2e8f0;border-radius:22px;padding:18px;box-shadow:0 12px 30px -16px rgba(91,33,182,.25)}
+  label{display:block;font-size:.78rem;font-weight:800;color:#475569;margin-bottom:4px}
+  input{width:100%;padding:9px 12px;border-radius:11px;border:2px solid #cbd5e1;font-family:inherit;font-weight:700;font-size:.92rem}
+  input:focus{outline:none;border-color:#7c3aed}
+  .avatars{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+  .av{width:46px;height:46px;border-radius:14px;border:2px solid #cbd5e1;background:#f8fafc;font-size:1.5rem;cursor:pointer}
+  .av.active{border-color:#7c3aed;background:#ede9fe;transform:scale(1.08)}
+  .btn{border:none;border-radius:999px;padding:11px 20px;font-weight:800;font-size:.92rem;cursor:pointer;font-family:inherit;transition:.14s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn-p{background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff}
+  .btn-s{background:#f1f5f9;color:#1e293b;border:2px solid #cbd5e1;padding:7px 13px;font-size:.8rem}
+  .hud{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+  .stat{background:#f8fafc;border:2px solid #e2e8f0;border-radius:13px;padding:8px;text-align:center}
+  .stat small{display:block;font-size:.66rem;color:#64748b;font-weight:800;text-transform:uppercase}
+  .stat strong{font-size:1.15rem}
+  .qbox{font-size:1.15rem;font-weight:900;margin:8px 0 14px;line-height:1.35}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .opt{padding:12px;border-radius:14px;border:2px solid #cbd5e1;background:#f8fafc;font-weight:800;font-size:.9rem;cursor:pointer;text-align:left;color:#1e293b;font-family:inherit}
+  .opt:hover{border-color:#7c3aed;background:#f5f3ff}
+  .opt.ok{background:#d1fae5;border-color:#059669;color:#065f46}
+  .opt.bad{background:#ffe4e6;border-color:#e11d48;color:#9f1239}
+  .lb-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:12px;background:#f8fafc;border:1.5px solid #e2e8f0;margin-bottom:6px;font-size:.86rem}
+  .lb-item.me{background:#ede9fe;border-color:#8b5cf6}
+  .modal{position:fixed;inset:0;background:rgba(15,23,42,.65);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+  .modal.open{display:flex}
+  .mbox{background:#fff;border-radius:20px;padding:20px;width:min(520px,100%);display:flex;flex-direction:column;gap:10px}
+  @media(max-width:780px){.grid,.opts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="./index.html">← Galeri Demo</a>
+    <h1>🏆 Kuiz Kilat Online</h1>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+      <span class="badge" id="modeBadge">Mod Demo Lokal</span>
+      <button class="btn btn-s" onclick="openSettings()">⚙️ URL Sheet</button>
+      <button class="btn btn-s" id="btnMute">🔊</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- PANEL GAME -->
+    <div class="card">
+      <div id="lobby">
+        <h2 style="margin:0 0 4px">Sedia Berlumba? ⚡</h2>
+        <p style="margin:0 0 14px;font-size:.88rem;color:#64748b">Jawab secepat mungkin dalam <strong>60 saat</strong>! Jawapan betul berturut-turut dapat <strong>bonus kombo x2</strong>.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+          <div><label for="inpName">Nama Panggilan</label><input id="inpName" maxlength="16" placeholder="cth: Aina" /></div>
+          <div><label for="inpRoom">Kod Bilik Kelas</label><input id="inpRoom" maxlength="12" value="KELAS1" /></div>
+        </div>
+        <label>Pilih Avatar Anda</label>
+        <div class="avatars" id="avList">
+          <button class="av active" data-av="🐯">🐯</button>
+          <button class="av" data-av="🚀">🚀</button>
+          <button class="av" data-av="🤖">🤖</button>
+          <button class="av" data-av="🎮">🎮</button>
+          <button class="av" data-av="🦄">🦄</button>
+        </div>
+        <button class="btn btn-p" onclick="startQuiz()">▶ Mula Kuiz 60 Saat!</button>
+      </div>
+
+      <div id="quiz" style="display:none">
+        <div class="hud">
+          <div class="stat"><small>Masa</small><strong id="time">60s</strong></div>
+          <div class="stat"><small>Skor</small><strong id="score">0</strong></div>
+          <div class="stat"><small>Streak</small><strong id="streak">0</strong></div>
+        </div>
+        <div style="font-size:.76rem;font-weight:800;color:#7c3aed" id="qCat">SAINS</div>
+        <div class="qbox" id="qText">Soalan</div>
+        <div class="opts" id="opts"></div>
+      </div>
+
+      <div id="done" style="display:none;text-align:center">
+        <div style="font-size:2.8rem">🎉</div>
+        <h2 style="margin:4px 0" id="doneTitle">Tahniah!</h2>
+        <p id="doneDesc" style="color:#475569;margin:0 0 10px"></p>
+        <p id="saveStatus" style="font-size:.82rem;font-weight:800;color:#059669;margin:0 0 14px"></p>
+        <button class="btn btn-p" onclick="backLobby()">↻ Main Lagi / Tukar Bilik</button>
+      </div>
+    </div>
+
+    <!-- PAPAN PENDAHULU LIVE -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+        <h3 style="margin:0">📊 Papan Pendahulu</h3>
+        <button class="btn btn-s" onclick="refreshBoard()">🔄 Segar</button>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:10px">
+        <button class="btn btn-s" id="fRoom" style="background:#ede9fe;border-color:#8b5cf6" onclick="setFilter('room')">Bilik Ini</button>
+        <button class="btn btn-s" id="fAll" onclick="setFilter('all')">Global</button>
+      </div>
+      <div id="lbList"></div>
+      <p style="font-size:.73rem;color:#64748b;margin:8px 0 0">💡 Auto-refresh setiap 10 saat bila disambung ke Google Sheets (<a href="./google-sheets-setup/PANDUAN-SHEET.md" style="color:#6d28d9;font-weight:700">Lihat Panduan Setup</a>).</p>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL TETAPAN URL SHEET -->
+<div class="modal" id="setModal" role="dialog" aria-modal="true">
+  <div class="mbox">
+    <h3 style="margin:0">⚙️ Sambung Google Sheets Web App</h3>
+    <p style="margin:0;font-size:.84rem;color:#475569">Tampal URL Web App Apps Script (tamat dengan <code>/exec</code>). Kosongkan untuk guna <strong>Mod Demo Lokal</strong>.</p>
+    <div>
+      <label for="inpUrl">URL Web App Google Sheets</label>
+      <input id="inpUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+      <button class="btn btn-s" onclick="closeSettings()">Batal</button>
+      <button class="btn btn-p" onclick="saveSettings()">💾 Simpan &amp; Sambung</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {c:'GEOGRAFI MALAYSIA',q:'Apakah ibu negara Malaysia?',o:['Kuala Lumpur','George Town','Johor Bahru','Kuantan'],a:0},
+  {c:'SAINS',q:'Planet manakah yang paling dekat dengan Matahari?',o:['Zuhrah','Utarid','Marikh','Bumi'],a:1},
+  {c:'MATEMATIK',q:'Berapakah hasil 12 × 8?',o:['86','96','104','88'],a:1},
+  {c:'TEKNOLOGI',q:'Fail utama untuk halaman web ialah…',o:['game.pdf','index.html','data.mp3','foto.jpg'],a:1},
+  {c:'GEOGRAFI MALAYSIA',q:'Gunung tertinggi di Malaysia ialah?',o:['Gunung Tahan','Gunung Ledang','Gunung Kinabalu','Gunung Brinchang'],a:2},
+  {c:'SAINS',q:'Gas yang diperlukan oleh tumbuhan untuk fotosintesis ialah…',o:['Karbon dioksida','Nitrogen','Helium','Oksigen sahaja'],a:0},
+  {c:'MATEMATIK',q:'Berapakah sudut tepat dalam darjah?',o:['45°','60°','90°','180°'],a:2},
+  {c:'TEKNOLOGI',q:'Apakah fungsi utama GitHub Pages?',o:['Edit video','Publish web percuma','Tulis surat','Lukis kartun'],a:1},
+  {c:'SAINS',q:'Air mendidih pada suhu?',o:['50°C','80°C','100°C','120°C'],a:2},
+  {c:'GEOGRAFI MALAYSIA',q:'Berapakah jumlah negeri di Malaysia?',o:['11','12','13','14'],a:2},
+  {c:'MATEMATIK',q:'144 ÷ 12 = ?',o:['10','11','12','14'],a:2},
+  {c:'TEKNOLOGI',q:'Bahasa yang mencantikkan warna & susun atur web ialah…',o:['CSS','SQL','MP4','CSV'],a:0},
+  {c:'SAINS',q:'Organ yang mengepam darah ke seluruh badan ialah…',o:['Paru-paru','Hati','Jantung','Buah pinggang'],a:2},
+  {c:'GEOGRAFI MALAYSIA',q:'Negeri manakah yang terbesar di Malaysia?',o:['Pahang','Sabah','Sarawak','Perak'],a:2},
+  {c:'MATEMATIK',q:'Nilai bagi 2³ (2 kuasa 3) ialah…',o:['6','8','9','12'],a:1},
+  {c:'TEKNOLOGI',q:'Aplikasi Google untuk jadual & database skor ialah…',o:['Google Docs','Google Sheets','Google Meet','Google Maps'],a:1}
+];
+
+const DEFAULT_ROWS = [
+  {bilik:'KELAS1',nama:'Aina',avatar:'🦄',skor:420,betul:14},
+  {bilik:'KELAS1',nama:'Hakim',avatar:'🚀',skor:360,betul:12},
+  {bilik:'KELAS1',nama:'Mei',avatar:'🤖',skor:300,betul:10},
+  {bilik:'KELAS2',nama:'Danish',avatar:'🐯',skor:390,betul:13}
+];
+
+let avatar = '🐯', score = 0, streak = 0, correct = 0, timeLeft = 60, timer = null, qPool = [], muted = false, filter = 'room', lastPlayer = '', sheetUrl = '';
+try { sheetUrl = localStorage.getItem('demo_quiz_sheet_url') || ''; } catch(e){}
+const $ = id => document.getElementById(id);
+
+function beep(f=620,d=0.08,t='triangle'){
+  if(muted) return;
+  try{
+    const a=new (AudioContext||webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();
+    o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.07,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);
+    o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+d);
+  }catch(e){}
+}
+
+function updateBadge(){
+  const b = $('modeBadge');
+  if (sheetUrl){ b.textContent = '🟢 Google Sheets Live'; b.classList.add('online'); }
+  else { b.textContent = 'Mod Demo Lokal'; b.classList.remove('online'); }
+}
+
+function getLocalRows(){
+  try { return JSON.parse(localStorage.getItem('demo_quiz_rows') || 'null') || DEFAULT_ROWS.slice(); }
+  catch(e){ return DEFAULT_ROWS.slice(); }
+}
+function saveLocalRow(row){
+  const rows = getLocalRows();
+  rows.push(row);
+  rows.sort((a,b)=>b.skor-a.skor);
+  try { localStorage.setItem('demo_quiz_rows', JSON.stringify(rows.slice(0,50))); } catch(e){}
+}
+
+function startQuiz(){
+  const name = ($('inpName').value || '').trim() || 'Pemain';
+  const room = ($('inpRoom').value || '').trim().toUpperCase() || 'KELAS1';
+  $('inpName').value = name; $('inpRoom').value = room;
+  lastPlayer = name;
+  score = 0; streak = 0; correct = 0; timeLeft = 60;
+  qPool = QUESTIONS.slice().sort(()=>Math.random()-0.5);
+  $('lobby').style.display = 'none'; $('done').style.display = 'none'; $('quiz').style.display = 'block';
+  $('score').textContent = 0; $('streak').textContent = 0; $('time').textContent = '60s';
+  nextQ();
+  clearInterval(timer);
+  timer = setInterval(()=>{
+    timeLeft--; $('time').textContent = timeLeft + 's';
+    if (timeLeft <= 0) finishQuiz();
+  }, 1000);
+}
+
+function nextQ(){
+  if (qPool.length === 0) qPool = QUESTIONS.slice().sort(()=>Math.random()-0.5);
+  const item = qPool.pop();
+  $('qCat').textContent = item.c;
+  $('qText').textContent = item.q;
+  const opts = $('opts'); opts.innerHTML = '';
+  item.o.forEach((txt, idx) => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = txt;
+    b.onclick = () => answer(b, idx === item.a, item.a);
+    opts.appendChild(b);
+  });
+}
+
+function answer(btn, ok, rightIdx){
+  document.querySelectorAll('#opts .opt').forEach((b,i)=>{ b.disabled=true; if(i===rightIdx) b.classList.add('ok'); });
+  if (ok){
+    streak++; correct++;
+    const bonus = streak >= 3 ? 2 : 1;
+    score += 30 * bonus;
+    beep(760 + Math.min(200, streak*30), 0.1, 'triangle');
+  } else {
+    btn.classList.add('bad'); streak = 0;
+    beep(200, 0.14, 'sawtooth');
+  }
+  $('score').textContent = score;
+  $('streak').textContent = streak >= 3 ? `${streak} (x2!)` : streak;
+  setTimeout(()=>{ if(timeLeft>0) nextQ(); }, 520);
+}
+
+async function finishQuiz(){
+  clearInterval(timer);
+  $('quiz').style.display = 'none'; $('done').style.display = 'block';
+  const row = { bilik: ($('inpRoom').value||'KELAS1').toUpperCase(), nama: $('inpName').value||'Pemain', avatar, skor: score, betul: correct, status: 'Selesai' };
+  $('doneTitle').textContent = `${avatar} ${row.nama} — ${score} Mata!`;
+  $('doneDesc').textContent = `Bilik: ${row.bilik} • Jawapan betul: ${correct} soalan.`;
+  $('saveStatus').textContent = sheetUrl ? 'Menghantar skor ke Google Sheets…' : 'Skor disimpan dalam Mod Demo Lokal!';
+  beep(880, 0.25, 'sine');
+
+  if (sheetUrl){
+    try {
+      await fetch(sheetUrl, { method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(row) });
+      $('saveStatus').textContent = '✅ Skor berjaya dihantar ke Google Sheets live!';
+    } catch(e){
+      saveLocalRow(row);
+      $('saveStatus').textContent = '⚠️ Gagal capai Sheet — disimpan secara lokal dahulu.';
+    }
+  } else saveLocalRow(row);
+  refreshBoard();
+}
+
+function backLobby(){ $('done').style.display='none'; $('lobby').style.display='block'; }
+
+function setFilter(f){
+  filter = f;
+  $('fRoom').style.background = f==='room' ? '#ede9fe' : '#f1f5f9';
+  $('fAll').style.background = f==='all' ? '#ede9fe' : '#f1f5f9';
+  refreshBoard();
+}
+
+async function refreshBoard(){
+  let rows = getLocalRows();
+  if (sheetUrl){
+    try {
+      const res = await fetch(sheetUrl + '?action=top');
+      const data = await res.json();
+      if (Array.isArray(data.rows)) rows = data.rows;
+    } catch(e){}
+  }
+  const room = ($('inpRoom').value || 'KELAS1').toUpperCase();
+  if (filter === 'room') rows = rows.filter(r => String(r.bilik||'').toUpperCase() === room);
+  rows = rows.slice(0, 10);
+  const el = $('lbList');
+  if (!rows.length){ el.innerHTML = '<p style="font-size:.84rem;color:#64748b">Belum ada skor dalam bilik ini. Jadilah yang pertama!</p>'; return; }
+  el.innerHTML = rows.map((r,i)=>{
+    const medal = i===0?'🥇':i===1?'🥈':i===2?'🥉':`#${i+1}`;
+    const me = r.nama === lastPlayer ? 'me' : '';
+    return `<div class="lb-item ${me}"><span><strong>${medal}</strong> ${r.avatar||'🎮'} <strong>${escapeHtml(r.nama)}</strong> <small style="color:#64748b">(${escapeHtml(r.bilik||'')})</small></span><strong style="color:#5b21b6">${r.skor}</strong></div>`;
+  }).join('');
+}
+
+function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function openSettings(){ $('inpUrl').value = sheetUrl; $('setModal').classList.add('open'); }
+function closeSettings(){ $('setModal').classList.remove('open'); }
+function saveSettings(){
+  sheetUrl = ($('inpUrl').value || '').trim();
+  try { localStorage.setItem('demo_quiz_sheet_url', sheetUrl); } catch(e){}
+  updateBadge(); closeSettings(); refreshBoard();
+}
+
+document.querySelectorAll('.av').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.av').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); avatar = b.dataset.av;
+});
+document.getElementById('btnMute').onclick = e=>{ muted=!muted; e.target.textContent=muted?'🔇':'🔊'; };
+
+updateBadge(); refreshBoard();
+setInterval(()=>{ if (sheetUrl) refreshBoard(); }, 10000);
+</script>
+</body>
+</html>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>Ular Neon — Demo Game HTML</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%90%8D%3C/text%3E%3C/svg%3E" />
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;background:radial-gradient(circle at 20% 10%,#172554,#070b18 65%);color:#e2e8f0;font-family:ui-rounded,"Segoe UI",system-ui,sans-serif;touch-action:manipulation}
+  .wrap{width:min(500px,100%);display:flex;flex-direction:column;gap:12px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .back{color:#93c5fd;text-decoration:none;font-weight:800;font-size:.86rem;padding:6px 12px;border-radius:999px;background:rgba(59,130,246,.15);border:1px solid rgba(96,165,250,.35)}
+  h1{margin:0;font-size:1.35rem;letter-spacing:-.02em;color:#67e8f9;text-shadow:0 0 14px rgba(34,211,238,.55)}
+  .hud{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .stat{background:rgba(15,23,42,.85);border:1px solid rgba(56,189,248,.3);border-radius:14px;padding:8px 10px;text-align:center}
+  .stat small{display:block;font-size:.7rem;color:#94a3b8;font-weight:700;text-transform:uppercase}
+  .stat strong{font-size:1.15rem;color:#f8fafc;font-variant-numeric:tabular-nums}
+  .board-wrap{position:relative;border-radius:18px;padding:6px;background:linear-gradient(135deg,rgba(34,211,238,.55),rgba(168,85,247,.55));box-shadow:0 0 36px rgba(34,211,238,.2)}
+  canvas{display:block;width:100%;aspect-ratio:1/1;border-radius:14px;background:#050814;touch-action:none}
+  .overlay{position:absolute;inset:6px;border-radius:14px;background:rgba(5,8,20,.82);backdrop-filter:blur(4px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;gap:10px}
+  .overlay.hide{display:none}
+  .btn{border:none;border-radius:999px;padding:10px 22px;font-weight:800;font-size:.95rem;cursor:pointer;font-family:inherit;transition:transform .12s}
+  .btn:active{transform:scale(.96)}
+  .btn-main{background:linear-gradient(135deg,#06b6d4,#6366f1);color:#fff;box-shadow:0 8px 20px -6px rgba(6,182,212,.7)}
+  .btn-sub{background:rgba(255,255,255,.1);color:#e2e8f0;border:1px solid rgba(255,255,255,.2);padding:7px 14px;font-size:.82rem}
+  .controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,46px);gap:6px;margin:0 auto}
+  .dpad button{border:1px solid rgba(103,232,249,.35);border-radius:12px;background:rgba(15,23,42,.9);color:#67e8f9;font-size:1.25rem;font-weight:900;cursor:pointer}
+  .dpad button:active{background:#0891b2;color:#fff}
+  .dpad .up{grid-column:2;grid-row:1}.dpad .left{grid-column:1;grid-row:2}.dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}
+  .bonus-bar{height:5px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+  .bonus-fill{height:100%;width:0%;background:linear-gradient(90deg,#f59e0b,#fde047);transition:width .08s linear}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="./index.html">← Galeri Demo</a>
+    <h1>🐍 Ular Neon</h1>
+    <div style="display:flex;gap:6px">
+      <button class="btn btn-sub" id="btnPause" title="Pause">⏸️</button>
+      <button class="btn btn-sub" id="btnMute" title="Bunyi">🔊</button>
+    </div>
+  </div>
+
+  <div class="hud">
+    <div class="stat"><small>Skor</small><strong id="score">0</strong></div>
+    <div class="stat"><small>Terbaik</small><strong id="best">0</strong></div>
+    <div class="stat"><small>Tahap Laju</small><strong id="speed">1</strong></div>
+  </div>
+
+  <div class="bonus-bar" title="Masa buah emas bonus"><div class="bonus-fill" id="bonusFill"></div></div>
+
+  <div class="board-wrap">
+    <canvas id="c" width="440" height="440"></canvas>
+    <div class="overlay" id="ov">
+      <div style="font-size:2.6rem" id="ovEmoji">🐍</div>
+      <h2 style="margin:0;color:#67e8f9" id="ovTitle">Ular Neon</h2>
+      <p style="margin:0;font-size:.88rem;color:#cbd5e1;max-width:290px" id="ovDesc">Makan orb biasa (+10) &amp; buah emas bonus (+30, hilang dalam 6 saat!). Kawal guna anak panah, WASD, swipe atau D-Pad.</p>
+      <button class="btn btn-main" id="btnStart">▶ Mula Main</button>
+    </div>
+  </div>
+
+  <div class="dpad" aria-label="Kawalan arah">
+    <button class="up" data-dir="up">▲</button>
+    <button class="left" data-dir="left">◀</button>
+    <button class="down" data-dir="down">▼</button>
+    <button class="right" data-dir="right">▶</button>
+  </div>
+</div>
+
+<script>
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+const GRID = 20, CELL = c.width / GRID;
+const elScore = document.getElementById('score'), elBest = document.getElementById('best'), elSpeed = document.getElementById('speed');
+const elBonus = document.getElementById('bonusFill'), ov = document.getElementById('ov');
+let snake, dir, nextDir, food, gold, goldEnd, score, best = 0, muted = false, paused = false, running = false, tickMs = 155, lastTick = 0, particles = [], raf = null;
+
+try { best = Number(localStorage.getItem('demo_snake_best') || 0); } catch(e){}
+elBest.textContent = best;
+
+function beep(freq=520, dur=0.07, type='triangle'){
+  if (muted) return;
+  try {
+    const a = new (window.AudioContext || window.webkitAudioContext)();
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.08, a.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + dur);
+    o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + dur);
+  } catch(e){}
+}
+
+function emptyCell(exclude=[]){
+  let p;
+  for(let i=0;i<200;i++){
+    p = { x: Math.floor(Math.random()*GRID), y: Math.floor(Math.random()*GRID) };
+    if (!snake.some(s => s.x===p.x && s.y===p.y) && !exclude.some(e => e && e.x===p.x && e.y===p.y)) return p;
+  }
+  return {x:0,y:0};
+}
+
+function burst(gx, gy, color){
+  const cx = gx*CELL + CELL/2, cy = gy*CELL + CELL/2;
+  for(let i=0;i<14;i++){
+    const ang = Math.random()*Math.PI*2, sp = 1.2 + Math.random()*3;
+    particles.push({x:cx,y:cy,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,life:24+Math.random()*14,max:38,color});
+  }
+}
+
+function start(){
+  snake = [{x:10,y:10},{x:9,y:10},{x:8,y:10}];
+  dir = {x:1,y:0}; nextDir = {x:1,y:0};
+  score = 0; tickMs = 155; paused = false; running = true; particles = [];
+  gold = null; goldEnd = 0;
+  food = emptyCell();
+  elScore.textContent = 0; elSpeed.textContent = 1; elBonus.style.width = '0%';
+  document.getElementById('btnPause').textContent = '⏸️';
+  ov.classList.add('hide');
+  lastTick = performance.now();
+  if (raf) cancelAnimationFrame(raf);
+  loop(lastTick);
+}
+
+function setDir(name){
+  if (!running || paused) return;
+  const map = { up:{x:0,y:-1}, down:{x:0,y:1}, left:{x:-1,y:0}, right:{x:1,y:0} };
+  const d = map[name];
+  if (!d) return;
+  if (d.x === -dir.x && d.y === -dir.y) return;
+  nextDir = d;
+}
+
+function gameOver(){
+  running = false;
+  beep(170, 0.28, 'sawtooth');
+  if (score > best) {
+    best = score; elBest.textContent = best;
+    try { localStorage.setItem('demo_snake_best', String(best)); } catch(e){}
+  }
+  document.getElementById('ovEmoji').textContent = '💥';
+  document.getElementById('ovTitle').textContent = 'Tamat Permainan!';
+  document.getElementById('ovDesc').textContent = `Skor anda: ${score} mata • Rekod terbaik: ${best} mata. Cuba pecahkan lagi!`;
+  document.getElementById('btnStart').textContent = '↻ Main Semula';
+  ov.classList.remove('hide');
+}
+
+function step(){
+  dir = nextDir;
+  const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+  if (head.x < 0 || head.x >= GRID || head.y < 0 || head.y >= GRID || snake.some(s => s.x===head.x && s.y===head.y)) {
+    gameOver(); return;
+  }
+  snake.unshift(head);
+
+  let ate = false;
+  if (head.x === food.x && head.y === food.y){
+    score += 10; ate = true;
+    burst(food.x, food.y, '#34d399');
+    beep(660, 0.08, 'triangle');
+    food = emptyCell([gold]);
+    if (!gold && Math.random() < 0.35){
+      gold = emptyCell([food]);
+      goldEnd = performance.now() + 6000;
+    }
+  } else if (gold && head.x === gold.x && head.y === gold.y){
+    score += 30; ate = true;
+    burst(gold.x, gold.y, '#fde047');
+    beep(880, 0.14, 'sine');
+    gold = null; goldEnd = 0; elBonus.style.width = '0%';
+  }
+
+  if (!ate) snake.pop();
+
+  const lvl = 1 + Math.floor(score / 50);
+  tickMs = Math.max(72, 155 - (lvl - 1) * 12);
+  elScore.textContent = score;
+  elSpeed.textContent = lvl;
+}
+
+function draw(now){
+  ctx.fillStyle = '#050814';
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  // Grid neon halus
+  ctx.strokeStyle = 'rgba(34,211,238,0.08)';
+  ctx.lineWidth = 1;
+  for (let i=0;i<=GRID;i++){
+    ctx.beginPath(); ctx.moveTo(i*CELL,0); ctx.lineTo(i*CELL,c.height); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,i*CELL); ctx.lineTo(c.width,i*CELL); ctx.stroke();
+  }
+
+  // Makanan biasa
+  const pulse = 0.8 + Math.sin(now/160)*0.12;
+  ctx.save();
+  ctx.shadowColor = '#f43f5e'; ctx.shadowBlur = 14;
+  ctx.fillStyle = '#fb7185';
+  ctx.beginPath(); ctx.arc(food.x*CELL+CELL/2, food.y*CELL+CELL/2, (CELL*0.36)*pulse, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+
+  // Buah emas bonus
+  if (gold){
+    const rem = Math.max(0, goldEnd - now);
+    elBonus.style.width = (rem/6000*100) + '%';
+    if (rem <= 0){ gold = null; elBonus.style.width = '0%'; }
+    else {
+      ctx.save();
+      ctx.shadowColor = '#facc15'; ctx.shadowBlur = 18;
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath(); ctx.arc(gold.x*CELL+CELL/2, gold.y*CELL+CELL/2, CELL*0.42*(0.9+Math.sin(now/90)*0.12), 0, Math.PI*2); ctx.fill();
+      ctx.font = '13px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText('⭐', gold.x*CELL+CELL/2, gold.y*CELL+CELL/2+1);
+      ctx.restore();
+    }
+  }
+
+  // Ular neon
+  snake.forEach((s, i) => {
+    const t = i / Math.max(1, snake.length-1);
+    const pad = i===0 ? 1.5 : 2.5;
+    ctx.save();
+    ctx.shadowColor = i===0 ? '#67e8f9' : '#22d3ee';
+    ctx.shadowBlur = i===0 ? 16 : 8;
+    ctx.fillStyle = i===0 ? '#a5f3fc' : `hsl(${185 + t*85}, 92%, ${62 - t*18}%)`;
+    ctx.beginPath(); ctx.roundRect(s.x*CELL+pad, s.y*CELL+pad, CELL-pad*2, CELL-pad*2, 6); ctx.fill();
+    if (i===0){
+      ctx.shadowBlur = 0; ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(s.x*CELL+CELL*0.35, s.y*CELL+CELL*0.35, 2.3, 0, Math.PI*2);
+      ctx.arc(s.x*CELL+CELL*0.65, s.y*CELL+CELL*0.35, 2.3, 0, Math.PI*2);
+      ctx.fill();
+    }
+    ctx.restore();
+  });
+
+  // Partikel
+  particles = particles.filter(p => p.life > 0);
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.life--;
+    ctx.globalAlpha = Math.max(0, p.life/p.max);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x-2, p.y-2, 4, 4);
+  });
+  ctx.globalAlpha = 1;
+}
+
+function loop(now){
+  if (running && !paused && now - lastTick >= tickMs){
+    step();
+    lastTick = now;
+  }
+  draw(now);
+  if (running) raf = requestAnimationFrame(loop);
+}
+
+document.getElementById('btnStart').onclick = start;
+document.getElementById('btnMute').onclick = e => { muted = !muted; e.target.textContent = muted ? '🔇' : '🔊'; };
+document.getElementById('btnPause').onclick = e => {
+  if (!running) return;
+  paused = !paused;
+  e.target.textContent = paused ? '▶️' : '⏸️';
+  ov.classList.toggle('hide', !paused);
+  if (paused){
+    document.getElementById('ovEmoji').textContent = '⏸️';
+    document.getElementById('ovTitle').textContent = 'Permainan Dijeda';
+    document.getElementById('ovDesc').textContent = 'Tekan butang play atau Space untuk sambung.';
+    document.getElementById('btnStart').textContent = '▶ Sambung';
+    document.getElementById('btnStart').onclick = () => { paused = false; document.getElementById('btnPause').textContent='⏸️'; ov.classList.add('hide'); document.getElementById('btnStart').onclick = start; lastTick = performance.now(); };
+  } else {
+    document.getElementById('btnStart').onclick = start;
+    lastTick = performance.now();
+  }
+};
+
+document.querySelectorAll('.dpad button').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); setDir(b.dataset.dir); }));
+document.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (['arrowup','w'].includes(k)) { e.preventDefault(); setDir('up'); }
+  else if (['arrowdown','s'].includes(k)) { e.preventDefault(); setDir('down'); }
+  else if (['arrowleft','a'].includes(k)) { e.preventDefault(); setDir('left'); }
+  else if (['arrowright','d'].includes(k)) { e.preventDefault(); setDir('right'); }
+  else if (k === ' ') { e.preventDefault(); if (!running) start(); else document.getElementById('btnPause').click(); }
+});
+
+let tx=0, ty=0;
+c.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, {passive:true});
+c.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+  if (Math.abs(dx) > Math.abs(dy)) setDir(dx>0?'right':'left');
+  else setDir(dy>0?'down':'up');
+}, {passive:true});
+
+snake = [{x:10,y:10},{x:9,y:10},{x:8,y:10}]; food = {x:15,y:10}; gold = null; draw(0);
+</script>
+</body>
+</html>

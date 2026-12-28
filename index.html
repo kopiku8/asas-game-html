@@ -1,0 +1,2482 @@
+<!DOCTYPE html>
+<html lang="ms" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Misi Pencipta Game — Belajar Google Antigravity (10–18 Tahun)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%9A%80%3C/text%3E%3C/svg%3E" />
+  <style>
+    /* ============================================================
+       TEMA & PEMBOLEH UBAH (SIANG CERIA & MALAM ANGKASA)
+    ============================================================ */
+    :root {
+      --bg: #eef4ff;
+      --bg-accent-1: #dbeafe;
+      --bg-accent-2: #fef3c7;
+      --bg-accent-3: #f3e8ff;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --surface-alt: #eff6ff;
+      --text: #172033;
+      --text-muted: #4b5a74;
+      --border: #d7e2f3;
+      --shadow: 0 18px 40px -18px rgba(30, 58, 138, 0.22);
+      --shadow-sm: 0 6px 18px -8px rgba(30, 58, 138, 0.16);
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --secondary: #7c3aed;
+      --secondary-soft: #ede9fe;
+      --success: #059669;
+      --success-soft: #d1fae5;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --danger: #e11d48;
+      --danger-soft: #ffe4e6;
+      --code-bg: #111827;
+      --code-text: #f3f4f6;
+      --topbar-bg: rgba(255, 255, 255, 0.88);
+      --font-main: ui-rounded, "Nunito", "Fredoka", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+      --radius-lg: 26px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1024;
+      --bg-accent-1: #172554;
+      --bg-accent-2: #3b0764;
+      --bg-accent-3: #064e3b;
+      --surface: #131c36;
+      --surface-soft: #192444;
+      --surface-alt: #1c294f;
+      --text: #f1f5ff;
+      --text-muted: #a6b4d4;
+      --border: #2a3a68;
+      --shadow: 0 20px 50px -18px rgba(0, 0, 0, 0.65);
+      --shadow-sm: 0 8px 20px -10px rgba(0, 0, 0, 0.5);
+      --primary: #60a5fa;
+      --primary-hover: #3b82f6;
+      --primary-soft: rgba(59, 130, 246, 0.18);
+      --secondary: #a78bfa;
+      --secondary-soft: rgba(139, 92, 246, 0.2);
+      --success: #34d399;
+      --success-soft: rgba(16, 185, 129, 0.18);
+      --warning: #fbbf24;
+      --warning-soft: rgba(245, 158, 11, 0.18);
+      --danger: #fb7185;
+      --danger-soft: rgba(244, 63, 94, 0.18);
+      --code-bg: #070b18;
+      --code-text: #e2e8f0;
+      --topbar-bg: rgba(19, 28, 54, 0.88);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; }
+
+    body {
+      font-family: var(--font-main);
+      color: var(--text);
+      background:
+        radial-gradient(circle at 8% 12%, var(--bg-accent-1) 0%, transparent 38%),
+        radial-gradient(circle at 92% 16%, var(--bg-accent-2) 0%, transparent 34%),
+        radial-gradient(circle at 80% 90%, var(--bg-accent-3) 0%, transparent 40%),
+        var(--bg);
+      background-attachment: fixed;
+      line-height: 1.5;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    button, input, textarea { font-family: inherit; }
+
+    /* ============================================================
+       LAYOUT UTAMA
+    ============================================================ */
+    .app-shell {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background: var(--topbar-bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed, #ec4899);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 1.1rem;
+      box-shadow: 0 6px 14px -4px rgba(124, 58, 237, 0.55);
+      flex-shrink: 0;
+    }
+
+    .brand-sub {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      line-height: 1.1;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .slide-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .icon-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--primary);
+    }
+
+    .icon-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .progress-track {
+      height: 5px;
+      width: 100%;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 6%;
+      background: linear-gradient(90deg, #2563eb, #7c3aed, #ec4899, #f59e0b);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: 0 999px 999px 0;
+    }
+
+    /* ============================================================
+       PENTAS SLIDE
+    ============================================================ */
+    .stage {
+      flex: 1;
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 18px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .slide {
+      display: none;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: clamp(18px, 2.5vw, 30px) clamp(20px, 3vw, 36px);
+      min-height: min(555px, calc(100dvh - 150px));
+      position: relative;
+      overflow: hidden;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .slide.active {
+      display: flex;
+      animation: slidePop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes slidePop {
+      from { opacity: 0; transform: translateY(14px) scale(0.988); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .slide-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      align-self: flex-start;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: var(--primary-soft);
+      color: var(--primary);
+      margin-bottom: 12px;
+    }
+
+    .slide-kicker.purple { background: var(--secondary-soft); color: var(--secondary); }
+    .slide-kicker.green { background: var(--success-soft); color: var(--success); }
+    .slide-kicker.amber { background: var(--warning-soft); color: var(--warning); }
+    .slide-kicker.rose { background: var(--danger-soft); color: var(--danger); }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.9rem, 4.3vw, 3.3rem);
+      line-height: 1.08;
+      letter-spacing: -0.028em;
+      font-weight: 900;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: clamp(1.45rem, 3vw, 2.25rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      font-weight: 900;
+    }
+
+    h3 {
+      margin: 0 0 6px;
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .lead {
+      font-size: clamp(1rem, 1.8vw, 1.2rem);
+      color: var(--text-muted);
+      margin: 0 0 20px;
+      max-width: 72ch;
+    }
+
+    .grad-text {
+      background: linear-gradient(120deg, #2563eb, #7c3aed 55%, #ec4899);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    [data-theme="dark"] .grad-text {
+      background: linear-gradient(120deg, #60a5fa, #c084fc 55%, #f472b6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* ============================================================
+       GRID & KAD KOMPONEN
+    ============================================================ */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .hero-grid { display: grid; grid-template-columns: 1.22fr 0.78fr; gap: 28px; align-items: center; }
+
+    .card {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      position: relative;
+    }
+
+    .card:hover { border-color: var(--primary); }
+    .card.clickable { cursor: pointer; }
+    .card.clickable:hover { transform: translateY(-3px); box-shadow: var(--shadow-sm); }
+
+    .card-emoji {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      font-size: 1.55rem;
+      background: var(--primary-soft);
+      margin-bottom: 10px;
+    }
+
+    .card-emoji.purple { background: var(--secondary-soft); }
+    .card-emoji.green { background: var(--success-soft); }
+    .card-emoji.amber { background: var(--warning-soft); }
+    .card-emoji.rose { background: var(--danger-soft); }
+
+    .muted { color: var(--text-muted); font-size: 0.93rem; }
+    .tiny { font-size: 0.8rem; color: var(--text-muted); }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .tag.blue { background: var(--primary-soft); border-color: transparent; color: var(--primary); }
+    .tag.green { background: var(--success-soft); border-color: transparent; color: var(--success); }
+    .tag.amber { background: var(--warning-soft); border-color: transparent; color: var(--warning); }
+    .tag.purple { background: var(--secondary-soft); border-color: transparent; color: var(--secondary); }
+    .tag.rose { background: var(--danger-soft); border-color: transparent; color: var(--danger); }
+
+    /* BUTANG */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 20px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+      text-decoration: none;
+    }
+
+    .btn:hover { transform: translateY(-2px); filter: brightness(1.04); }
+    .btn:active { transform: translateY(0) scale(0.98); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+      box-shadow: 0 10px 22px -10px rgba(37, 99, 235, 0.75);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      color: #fff;
+      box-shadow: 0 10px 22px -10px rgba(124, 58, 237, 0.7);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #fff;
+      box-shadow: 0 10px 20px -10px rgba(5, 150, 105, 0.65);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border: 2px solid var(--border);
+    }
+
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+    .btn-sm { padding: 7px 14px; font-size: 0.82rem; }
+
+    /* CALLOUT */
+    .callout {
+      margin-top: 14px;
+      padding: 13px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--primary-soft);
+      border-left: 5px solid var(--primary);
+      font-size: 0.92rem;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .callout.amber { background: var(--warning-soft); border-left-color: var(--warning); }
+    .callout.green { background: var(--success-soft); border-left-color: var(--success); }
+    .callout.purple { background: var(--secondary-soft); border-left-color: var(--secondary); }
+
+    /* SENARAI LANGKAH */
+    .steps { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .step-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 14px;
+    }
+    .step-num {
+      width: 29px;
+      height: 29px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+    .step-num.purple { background: var(--secondary); }
+    .step-num.green { background: var(--success); }
+    .step-num.amber { background: var(--warning); }
+
+    /* ANIMASI MASKOT HERO */
+    .hero-visual {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 280px;
+    }
+    .floaty { animation: floaty 3.6s ease-in-out infinite; }
+    .floaty-slow { animation: floaty 4.8s ease-in-out infinite reverse; }
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .orbit-badges {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .orbit-badge {
+      position: absolute;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      font-weight: 800;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    /* MOCKUP BROWSER / GITHUB */
+    .mock-window {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .mock-bar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 14px;
+      background: var(--surface-soft);
+      border-bottom: 1.5px solid var(--border);
+    }
+    .mock-dot { width: 10px; height: 10px; border-radius: 50%; background: #f87171; }
+    .mock-dot:nth-child(2) { background: #fbbf24; }
+    .mock-dot:nth-child(3) { background: #34d399; }
+    .mock-url {
+      margin-left: 8px;
+      flex: 1;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .mock-body { padding: 16px; }
+
+    /* CHECKLIST 7 PLUGIN */
+    .plugin-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 900px) {
+      .plugin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .plugin-grid { grid-template-columns: 1fr; }
+    }
+    .plugin-card {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 15px;
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.16s ease;
+      position: relative;
+      user-select: none;
+    }
+    .plugin-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .plugin-card.checked {
+      background: var(--success-soft);
+      border-color: var(--success);
+    }
+    .plugin-check {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: transparent;
+      transition: all 0.16s ease;
+    }
+    .plugin-card.checked .plugin-check {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+    .meter-bar {
+      height: 12px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+      flex: 1;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #2563eb, #7c3aed);
+      transition: width 0.3s ease;
+    }
+
+    /* KAD PROMPT GAME */
+    .prompt-card {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 100%;
+    }
+    .prompt-preview {
+      background: var(--code-bg);
+      color: var(--code-text);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.5;
+      border-radius: 12px;
+      padding: 11px 12px;
+      max-height: 138px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .prompt-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: auto;
+    }
+
+    /* KOD & TERMINAL */
+    .code-box {
+      position: relative;
+      background: var(--code-bg);
+      color: var(--code-text);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.55;
+      padding: 14px 16px;
+      border-radius: 14px;
+      overflow-x: auto;
+      white-space: pre;
+      margin: 0;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    /* TAB */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* BOSS SLIDE */
+    .boss-slide {
+      border-color: #f59e0b !important;
+      background:
+        radial-gradient(circle at 95% 8%, rgba(245, 158, 11, 0.14), transparent 36%),
+        radial-gradient(circle at 4% 92%, rgba(124, 58, 237, 0.14), transparent 38%),
+        var(--surface) !important;
+    }
+
+    /* FORMULA PILLS */
+    .formula-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      align-items: stretch;
+    }
+    .formula-block {
+      border-radius: 16px;
+      padding: 14px;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+    }
+    .formula-block strong { display: block; font-size: 0.96rem; margin-bottom: 4px; }
+
+    /* LIVE URL GENERATOR */
+    .url-gen {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+    .url-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .url-inputs label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .url-inputs input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .url-inputs input:focus { outline: none; border-color: var(--primary); }
+    .url-output {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--code-bg);
+      color: #6ee7b7;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 12px 14px;
+      border-radius: 12px;
+      word-break: break-all;
+    }
+
+    /* NAVIGASI BAWAH */
+    .bottom-nav {
+      position: sticky;
+      bottom: 0;
+      z-index: 35;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background: var(--topbar-bg);
+      border-top: 1px solid var(--border);
+    }
+    .bottom-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 4px;
+      max-width: 56%;
+      scrollbar-width: none;
+    }
+    .dots::-webkit-scrollbar { display: none; }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      border: none;
+      background: var(--border);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+      padding: 0;
+    }
+    .dot.active {
+      width: 28px;
+      background: linear-gradient(90deg, #2563eb, #7c3aed);
+    }
+    .dot.visited { background: var(--primary-soft); border: 1.5px solid var(--primary); }
+
+    /* MOD GURU (SPEAKER NOTES) */
+    .teacher-notes {
+      max-width: 1180px;
+      width: calc(100% - 36px);
+      margin: 12px auto 0;
+      padding: 13px 16px;
+      border-radius: 16px;
+      background: var(--warning-soft);
+      border: 2px solid var(--warning);
+      color: var(--text);
+      font-size: 0.9rem;
+      display: none;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .teacher-notes.open { display: flex; animation: slidePop 0.2s ease; }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(11, 16, 36, 0.72);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      width: min(760px, 100%);
+      max-height: 88dvh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 30px 70px -20px rgba(0,0,0,0.55);
+      animation: slidePop 0.22s ease;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+    }
+    .overview-item {
+      padding: 12px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+      transition: all 0.14s ease;
+    }
+    .overview-item:hover, .overview-item.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #111827;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 120;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* MINI GAME CANVAS */
+    .demo-canvas-wrap {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 3px solid #6366f1;
+      background: #0b1024;
+      touch-action: none;
+    }
+    #miniGameCanvas { display: block; width: 100%; height: 320px; }
+
+    /* CONFETTI */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 110;
+    }
+
+    /* TABLE */
+    .sheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+    }
+    .sheet-table th, .sheet-table td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .sheet-table th { background: var(--success-soft); color: var(--success); font-weight: 800; }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      .hero-grid, .grid-3, .formula-row { grid-template-columns: 1fr; }
+      .grid-2, .grid-4 { grid-template-columns: 1fr; }
+      .hero-visual { min-height: 220px; }
+      .orbit-badge { font-size: 0.72rem; padding: 5px 9px; }
+    }
+    @media (max-width: 640px) {
+      .brand-sub { display: none; }
+      .icon-btn span.lbl { display: none; }
+      .url-inputs { grid-template-columns: 1fr; }
+      .slide { min-height: auto; padding: 20px 16px; }
+      .dots { max-width: 34%; }
+      .btn { padding: 10px 15px; font-size: 0.88rem; }
+    }
+
+    /* PRINT / PDF */
+    @media print {
+      .topbar, .bottom-nav, .teacher-notes, .modal-backdrop, .toast, #confettiCanvas { display: none !important; }
+      .stage { max-width: 100%; padding: 0; }
+      .slide { display: flex !important; page-break-after: always; box-shadow: none; min-height: 92vh; border-width: 1px; margin-bottom: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app-shell">
+    <!-- BAR ATAS -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-badge">🚀</div>
+          <div>
+            Misi Pencipta Game: Antigravity
+            <span class="brand-sub">Bengkel Pelajar 10–18 Tahun • Web, Phone &amp; GitHub</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span class="slide-pill" id="slideCounter">01 / 16</span>
+          <button class="icon-btn" id="btnNotes" title="Mod Guru (Tekan N)" aria-label="Mod Guru">
+            <span>🎓</span><span class="lbl">Mod Guru</span>
+          </button>
+          <button class="icon-btn" id="btnGrid" title="Peta Semua Slide (Tekan G)" aria-label="Peta Slide">
+            <span>🗂️</span><span class="lbl">Slide</span>
+          </button>
+          <button class="icon-btn" id="btnTheme" title="Tukar Tema Siang / Malam" aria-label="Tukar Tema">
+            <span id="themeIcon">🌙</span><span class="lbl">Tema</span>
+          </button>
+          <button class="icon-btn" id="btnFull" title="Skrin Penuh (Tekan F)" aria-label="Skrin Penuh">
+            <span>⛶</span><span class="lbl">Penuh</span>
+          </button>
+        </div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </header>
+
+    <!-- NOTA GURU -->
+    <aside class="teacher-notes" id="teacherNotes" role="note" aria-live="polite">
+      <div style="font-size:1.3rem;">🎓</div>
+      <div>
+        <strong id="notesTitle">Nota Guru — Slide 1</strong>
+        <p id="notesBody" style="margin:3px 0 0;"></p>
+      </div>
+    </aside>
+
+    <!-- PENTAS SLIDE -->
+    <main class="stage" id="stage">
+
+      <!-- SLIDE 1: MUKA DEPAN -->
+      <section class="slide active" data-title="Muka Depan" data-note="Mulakan dengan penuh semangat! Tanya pelajar: 'Siapa suka main game? Hari ini bukan sekadar main — kita nak BINA game sendiri dan kongsi link kepada kawan-kawan!' Tekan anak panah kanan atau Space untuk ke slide seterusnya.">
+        <div class="hero-grid">
+          <div>
+            <span class="slide-kicker purple">🎮 Bengkel Interaktif • Umur 10–18 Tahun</span>
+            <h1>Jom Jadi <span class="grad-text">Pencipta Game</span> dengan Google Antigravity!</h1>
+            <p class="lead">
+              Belajar dari <strong>0</strong> hingga game HTML anda <strong>live di internet</strong>!
+              Guna komputer, web, atau telefon pintar — tanpa perlu hafal kod susah.
+            </p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
+              <button class="btn btn-primary" onclick="goTo(1)">Mula Misi Sekarang 🚀</button>
+              <button class="btn btn-outline" onclick="openMiniGame()">▶ Cuba Demo Game Mini</button>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <span class="tag blue">🌐 Web App</span>
+              <span class="tag purple">📱 Phone App</span>
+              <span class="tag green">🔌 7 Plugins</span>
+              <span class="tag amber">🐙 GitHub Pages</span>
+              <span class="tag rose">📊 Online Sheets</span>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <div class="orbit-badges">
+              <div class="orbit-badge floaty" style="top:8%; left:4%;">🐍 Snake</div>
+              <div class="orbit-badge floaty-slow" style="top:14%; right:2%;">📊 Online Score</div>
+              <div class="orbit-badge floaty-slow" style="bottom:18%; left:2%;">🤖 AI Helper</div>
+              <div class="orbit-badge floaty" style="bottom:8%; right:6%;">🚀 Publish!</div>
+            </div>
+            <!-- SVG MASKOT ROKET & ROBOT MESRA -->
+            <svg viewBox="0 0 300 280" width="275" height="260" class="floaty" aria-label="Ilustrasi roket dan robot pencipta game">
+              <defs>
+                <linearGradient id="gHero" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#2563eb" />
+                  <stop offset="55%" stop-color="#7c3aed" />
+                  <stop offset="100%" stop-color="#ec4899" />
+                </linearGradient>
+                <linearGradient id="gFlame" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fde047" />
+                  <stop offset="100%" stop-color="#f97316" />
+                </linearGradient>
+              </defs>
+              <circle cx="150" cy="140" r="108" fill="url(#gHero)" opacity="0.13" />
+              <circle cx="150" cy="140" r="82" fill="url(#gHero)" opacity="0.18" />
+              <!-- Api roket -->
+              <path d="M132 204 Q150 258 168 204 Z" fill="url(#gFlame)" />
+              <path d="M140 204 Q150 236 160 204 Z" fill="#fef08a" />
+              <!-- Sayap -->
+              <path d="M106 155 L74 196 L112 190 Z" fill="#ec4899" />
+              <path d="M194 155 L226 196 L188 190 Z" fill="#ec4899" />
+              <!-- Badan roket -->
+              <path d="M150 34 C190 78 202 135 192 204 L108 204 C98 135 110 78 150 34 Z" fill="url(#gHero)" />
+              <!-- Muncung -->
+              <path d="M150 34 C166 54 176 74 182 92 L118 92 C124 74 134 54 150 34 Z" fill="#facc15" />
+              <!-- Tingkap robot -->
+              <circle cx="150" cy="134" r="28" fill="#ffffff" />
+              <circle cx="150" cy="134" r="21" fill="#1e293b" />
+              <circle cx="142" cy="131" r="4.5" fill="#38bdf8" />
+              <circle cx="158" cy="131" r="4.5" fill="#38bdf8" />
+              <path d="M141 142 Q150 149 159 142" stroke="#34d399" stroke-width="3" fill="none" stroke-linecap="round" />
+              <!-- Bintang -->
+              <path d="M58 72 L62 82 L72 86 L62 90 L58 100 L54 90 L44 86 L54 82 Z" fill="#f59e0b" />
+              <path d="M242 84 L245 92 L253 95 L245 98 L242 106 L239 98 L231 95 L239 92 Z" fill="#10b981" />
+              <circle cx="230" cy="148" r="5" fill="#38bdf8" />
+              <circle cx="68" cy="150" r="4" fill="#a855f7" />
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: PETA MISI -->
+      <section class="slide" data-title="Peta Misi" data-note="Klik mana-mana kad Level untuk terus lompat ke topik tersebut! Ini berguna jika pelajar terlepas sesuatu langkah atau guru mahu mengulang bahagian tertentu.">
+        <span class="slide-kicker">🗺️ Peta Misi Hari Ini</span>
+        <h2>6 Level untuk Menjadi Pencipta Game!</h2>
+        <p class="lead">Klik mana-mana kad di bawah untuk terus lompat ke level tersebut.</p>
+        <div class="grid-3">
+          <div class="card clickable" onclick="goTo(3)">
+            <div class="card-emoji">📲</div>
+            <span class="tag blue">Level 1</span>
+            <h3 style="margin-top:8px;">Buka &amp; Install</h3>
+            <p class="muted" style="margin:0;">Buka Antigravity di Web atau install app Android/iOS.</p>
+          </div>
+          <div class="card clickable" onclick="goTo(4)">
+            <div class="card-emoji purple">🔑</div>
+            <span class="tag purple">Level 2</span>
+            <h3 style="margin-top:8px;">Log Masuk Google</h3>
+            <p class="muted" style="margin:0;">Sign in mudah &amp; aktifkan notifikasi supaya tak terlepas.</p>
+          </div>
+          <div class="card clickable" onclick="goTo(5)">
+            <div class="card-emoji green">🐙</div>
+            <span class="tag green">Level 3</span>
+            <h3 style="margin-top:8px;">GitHub &amp; 7 Plugin</h3>
+            <p class="muted" style="margin:0;">Buat akaun GitHub &amp; sambung semua kuasa tambahan!</p>
+          </div>
+          <div class="card clickable" onclick="goTo(7)">
+            <div class="card-emoji amber">📁</div>
+            <span class="tag amber">Level 4</span>
+            <h3 style="margin-top:8px;">Repo &amp; Projek Baru</h3>
+            <p class="muted" style="margin:0;">Cipta repo GitHub &amp; sambung terus ke Antigravity.</p>
+          </div>
+          <div class="card clickable" onclick="goTo(10)">
+            <div class="card-emoji rose">🎮</div>
+            <span class="tag rose">Level 5</span>
+            <h3 style="margin-top:8px;">5 Game + 1 Boss Online</h3>
+            <p class="muted" style="margin:0;">Salin prompt power &amp; bina game sendiri termasuk Google Sheets!</p>
+          </div>
+          <div class="card clickable" onclick="goTo(13)">
+            <div class="card-emoji">🌍</div>
+            <span class="tag blue">Level 6</span>
+            <h3 style="margin-top:8px;">Push, Action &amp; Live!</h3>
+            <p class="muted" style="margin:0;">Terbitkan ke GitHub Pages &amp; kongsi link dengan kawan!</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: APA ITU GOOGLE ANTIGRAVITY -->
+      <section class="slide" data-title="Apa Itu Antigravity" data-note="Gunakan analogi mudah: Antigravity ialah 'bengkel pembantu AI' yang bukan sekadar bersembang, tetapi boleh menulis kod, menyimpan fail ke GitHub, dan membantu menerbitkan game sebenar!">
+        <span class="slide-kicker purple">✨ Kenali Senjata Rahsia Kita</span>
+        <h2>Apa Itu <span class="grad-text">Google Antigravity</span>?</h2>
+        <p class="lead">
+          Bayangkan anda ada <strong>kawan AI genius</strong> yang boleh membina game HTML sebenar hanya dengan membaca arahan ayat biasa anda!
+        </p>
+        <div class="grid-2" style="margin-bottom:16px;">
+          <div class="card">
+            <span class="tag rose">😓 Cara Lama</span>
+            <h3 style="margin-top:8px;">Tulis Kod Seorang Diri</h3>
+            <p class="muted" style="margin:6px 0 0;">Kena hafal ratusan simbol pelik, satu koma silap terus error, susah nak buat dari telefon pintar.</p>
+          </div>
+          <div class="card" style="border-color: var(--success); background: var(--success-soft);">
+            <span class="tag green">🚀 Cara Antigravity</span>
+            <h3 style="margin-top:8px;">Anda Jadi Pengarah Game!</h3>
+            <p style="margin:6px 0 0; font-size:0.93rem;">Anda beri <strong>idea &amp; peraturan game</strong> → AI bina kod → Anda uji → Suruh AI tambah kuasa, bunyi &amp; warna!</p>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="card" style="padding:14px;">
+            <strong>💬 Faham Bahasa Kita</strong>
+            <p class="tiny" style="margin:4px 0 0;">Boleh tulis prompt dalam Bahasa Melayu atau English!</p>
+          </div>
+          <div class="card" style="padding:14px;">
+            <strong>☁️ Jalan di Awan (Cloud)</strong>
+            <p class="tiny" style="margin:4px 0 0;">Tak beratkan laptop atau phone. Boleh tutup app &amp; AI tetap siapkan!</p>
+          </div>
+          <div class="card" style="padding:14px;">
+            <strong>🤝 Terus Sambung GitHub</strong>
+            <p class="tiny" style="margin:4px 0 0;">Kod terus masuk ke repositori anda untuk dipublish jadi link game.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: BUKA & INSTALL -->
+      <section class="slide" data-title="Buka & Install" data-note="Pelajar yang guna Chromebook/komputer makmal sekolah atau telefon lama boleh terus guna Web App (antigravity.google.com). Yang guna phone Android 14+ atau iOS 26+ boleh muat turun app rasmi untuk pengalaman lebih lancar dan notifikasi!">
+        <span class="slide-kicker">📲 Level 1 • Mula Di Sini</span>
+        <h2>Buka &amp; Install Antigravity (Web &amp; Phone)</h2>
+        <p class="lead">Pilih peranti yang anda sedang guna hari ini — semua guna akaun Google yang sama!</p>
+
+        <div class="grid-3">
+          <div class="card" style="border-color: var(--primary);">
+            <div class="card-emoji">🌐</div>
+            <span class="tag blue">Paling Senang!</span>
+            <h3 style="margin-top:8px;">Versi Web (Browser)</h3>
+            <p class="tiny" style="margin:4px 0 10px;">Laptop, PC, Chromebook, iPad atau Telefon</p>
+            <div class="mock-window">
+              <div class="mock-bar">
+                <span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span>
+                <span class="mock-url">antigravity.google.com</span>
+              </div>
+              <div class="mock-body" style="padding:12px;">
+                <ol style="margin:0; padding-left:18px; font-size:0.86rem;">
+                  <li>Buka <strong>Chrome / Safari</strong></li>
+                  <li>Taip <code>antigravity.google.com</code></li>
+                  <li>Tiada install! Terus jalan di awan.</li>
+                </ol>
+              </div>
+            </div>
+            <div style="margin-top:10px; display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-sm btn-outline" onclick="copyText('https://antigravity.google.com', 'Link Web App disalin!')">📋 Salin Link</button>
+            </div>
+          </div>
+
+          <div class="card" style="border-color: var(--secondary);">
+            <div class="card-emoji purple">📱</div>
+            <span class="tag purple">Untuk Telefon!</span>
+            <h3 style="margin-top:8px;">Phone App (Mobile)</h3>
+            <p class="tiny" style="margin:4px 0 10px;">Android &amp; iPhone / iPad</p>
+            <ul class="steps" style="gap:8px;">
+              <li class="step-item" style="padding:9px 11px;">
+                <div class="step-num green">A</div>
+                <div style="font-size:0.84rem;"><strong>Android (14+):</strong> Buka <strong>Google Play</strong>, cari <em>Google Antigravity</em> → Install.</div>
+              </li>
+              <li class="step-item" style="padding:9px 11px;">
+                <div class="step-num purple">i</div>
+                <div style="font-size:0.84rem;"><strong>iPhone/iPad (iOS 26+):</strong> Buka <strong>App Store</strong>, cari <em>Google Antigravity</em> → Get.</div>
+              </li>
+            </ul>
+            <p class="tiny" style="margin:8px 0 0;">💡 Tips: Jika telefon tak serasi, guna Chrome/Safari buka <code>antigravity.google.com</code> &amp; pilih <strong>Add to Home Screen</strong>!</p>
+          </div>
+
+          <div class="card">
+            <div class="card-emoji green">💻</div>
+            <span class="tag green">Bonus Desktop</span>
+            <h3 style="margin-top:8px;">Aplikasi Komputer</h3>
+            <p class="tiny" style="margin:4px 0 10px;">Windows, macOS &amp; Linux</p>
+            <p style="font-size:0.86rem; margin:0 0 10px;">
+              Mahu kuasa penuh di komputer sendiri? Muat turun installer di:
+            </p>
+            <div class="code-box" style="font-size:0.78rem; padding:10px;">antigravity.google/download</div>
+            <p class="tiny" style="margin:10px 0 0;">
+              Anda boleh <strong>pasang (pair)</strong> komputer dengan phone app menggunakan QR Code untuk kawal dari jauh!
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: LOG MASUK GOOGLE -->
+      <section class="slide" data-title="Log Masuk Google" data-note="Pastikan semua pelajar ingat kata laluan Google mereka! Bagi pelajar berumur 10–12 tahun, ingatkan supaya menggunakan akaun dengan kebenaran ibu bapa atau guru. Galakkan tekan 'Turn on notifications' supaya mereka tahu bila AI siap buat game.">
+        <span class="slide-kicker purple">🔑 Level 2 • Pengesahan Pantas</span>
+        <h2>Log Masuk Guna Akaun Google</h2>
+        <p class="lead">Satu klik sahaja — guna akaun Google peribadi anda untuk terus masuk ke makmal AI.</p>
+
+        <div class="grid-2" style="align-items:center;">
+          <ol class="steps">
+            <li class="step-item">
+              <div class="step-num">1</div>
+              <div>
+                <strong>Tekan "Continue with Google"</strong>
+                <div class="muted" style="font-size:0.86rem;">Di Web atau Phone App, pilih butang log masuk Google (bukan Business Account).</div>
+              </div>
+            </li>
+            <li class="step-item">
+              <div class="step-num purple">2</div>
+              <div>
+                <strong>Pilih Akaun Google Anda</strong>
+                <div class="muted" style="font-size:0.86rem;">Tekan <em>Continue as [Nama Anda]</em> dan sahkan terma penggunaan kali pertama.</div>
+              </div>
+            </li>
+            <li class="step-item">
+              <div class="step-num green">3</div>
+              <div>
+                <strong>Pilih Peranan atau Tekan "Skip"</strong>
+                <div class="muted" style="font-size:0.86rem;">Pilih <em>Software Engineering</em> atau tekan <em>Skip</em> supaya semua ciri projek &amp; kod terpapar.</div>
+              </div>
+            </li>
+            <li class="step-item">
+              <div class="step-num amber">4</div>
+              <div>
+                <strong>Aktifkan Notifikasi 🔔</strong>
+                <div class="muted" style="font-size:0.86rem;">Tekan <strong>Turn on notifications</strong> — phone akan berbunyi bila game siap dibina!</div>
+              </div>
+            </li>
+          </ol>
+
+          <div class="mock-window" style="max-width:360px; margin:0 auto; width:100%;">
+            <div class="mock-bar">
+              <span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span>
+              <span class="mock-url">Sign in • Google Antigravity</span>
+            </div>
+            <div class="mock-body" style="text-align:center; padding:26px 20px;">
+              <div style="font-size:2.4rem; margin-bottom:6px;">🚀</div>
+              <h3 style="margin-bottom:4px;">Selamat Datang!</h3>
+              <p class="tiny" style="margin:0 0 18px;">Log masuk untuk mula membina projek AI pertama anda.</p>
+              <div style="display:flex; align-items:center; justify-content:center; gap:10px; padding:11px 16px; border-radius:999px; border:2px solid var(--border); background:var(--surface-soft); font-weight:800; font-size:0.9rem; margin-bottom:10px;">
+                <span style="display:inline-grid; place-items:center; width:22px; height:22px; border-radius:50%; background:#4285f4; color:#fff; font-size:0.78rem; font-weight:900;">G</span>
+                Continue with Google
+              </div>
+              <div style="padding:9px 14px; border-radius:999px; background:var(--success-soft); color:var(--success); font-weight:800; font-size:0.78rem;">
+                🔔 Turn on notifications → Disyorkan!
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout amber">
+          <div>🛡️</div>
+          <div><strong>Tips Keselamatan (10–12 Tahun):</strong> Gunakan akaun Google dengan kebenaran ibu bapa atau guru. Jangan sekali-kali kongsi kata laluan dengan kawan!</div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: CIPTA AKAUN GITHUB -->
+      <section class="slide" data-title="Cipta Akaun GitHub" data-note="Terangkan kepada pelajar bahawa GitHub seperti 'almari trofi & hos game percuma'. Pelajar bawah 13 tahun perlu bantuan ibu bapa/guru untuk semakan emel. Ingatkan pelajar catat username GitHub mereka di buku nota!">
+        <span class="slide-kicker green">🐙 Level 3A • Rumah Untuk Kod Anda</span>
+        <h2>Cipta Akaun GitHub Percuma!</h2>
+        <p class="lead">
+          Anggap <strong>GitHub</strong> macam <em>"Google Drive khas untuk pencipta game"</em> — ia simpan kod anda dan boleh <strong>tukar kod jadi link website game percuma!</strong>
+        </p>
+
+        <div class="grid-4" style="margin-bottom:16px;">
+          <div class="card">
+            <span class="tag blue">Langkah 1</span>
+            <h3 style="margin-top:8px;">Buka github.com</h3>
+            <p class="muted" style="font-size:0.86rem; margin:0;">Tekan butang <strong>Sign up</strong> di bucu kanan atas skrin.</p>
+          </div>
+          <div class="card">
+            <span class="tag purple">Langkah 2</span>
+            <h3 style="margin-top:8px;">Guna Emel Gmail</h3>
+            <p class="muted" style="font-size:0.86rem; margin:0;">Boleh guna emel Google anda. Buat password kuat &amp; simpan di tempat selamat!</p>
+          </div>
+          <div class="card">
+            <span class="tag amber">Langkah 3</span>
+            <h3 style="margin-top:8px;">Pilih Username Cool</h3>
+            <p class="muted" style="font-size:0.86rem; margin:0;">Contoh: <code>alia-gamer</code> atau <code>faris-dev</code>. <em>(Jangan guna nama penuh/IC!)</em></p>
+          </div>
+          <div class="card">
+            <span class="tag green">Langkah 4</span>
+            <h3 style="margin-top:8px;">Sahkan Emel ✅</h3>
+            <p class="muted" style="font-size:0.86rem; margin:0;">Buka <strong>Gmail</strong>, cari kod 8 digit dari GitHub dan masukkan untuk aktifkan akaun.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="callout green" style="margin-top:0;">
+            <div>🎯</div>
+            <div><strong>Apa jadi lepas ada GitHub?</strong><br/>Anda boleh sambung GitHub ke Antigravity supaya setiap kali AI siap buat game, kod terus tersimpan selamat &amp; sedia dimain online!</div>
+          </div>
+          <div class="callout" style="margin-top:0;">
+            <div>💡</div>
+            <div><strong>Boleh guna "Continue with Google" di GitHub juga!</strong><br/>Kalau mahu lebih laju, tekan butang <em>Continue with Google</em> semasa mendaftar di GitHub.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: SAMBUNG 7 PLUGIN -->
+      <section class="slide" data-title="Sambung 7 Plugin" data-note="Suruh pelajar klik setiap kad di skrin bila mereka dah berjaya sambung plugin tersebut! Bila semua 7/7 selesai, konfeti akan meletup di skrin. Beritahu laluan menu: Sidebar kiri → Plugins → Marketplace → tekan + (Add).">
+        <span class="slide-kicker green">🔌 Level 3B • Pasang Kuasa Super!</span>
+        <h2>Sambungkan 7 Plugin Wajib Ini</h2>
+        <p class="lead" style="margin-bottom:10px;">
+          Di Antigravity (Web/Desktop): Buka bar sisi kiri <strong>Plugins → tab Marketplace → tekan + (Add)</strong> dan klik <em>Allow / Benarkan</em>!
+        </p>
+
+        <!-- BAR KEMAJUAN PLUGIN -->
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px; background:var(--surface-soft); padding:10px 14px; border-radius:14px; border:1.5px solid var(--border);">
+          <strong style="font-size:0.86rem; white-space:nowrap;">Kemajuan Plugin: <span id="pluginCount">0 / 7</span></strong>
+          <div class="meter-bar"><div class="meter-fill" id="pluginMeter"></div></div>
+          <button class="btn btn-sm btn-outline" onclick="resetPlugins()">Reset</button>
+        </div>
+
+        <div class="plugin-grid" id="pluginGrid">
+          <div class="plugin-card" data-plugin="github" onclick="togglePlugin(this, 'GitHub menyimpan semua kod game, mencipta repositori dan memudahkan kita publish ke GitHub Pages!')">
+            <div class="plugin-check">✓</div>
+            <div style="font-size:1.7rem;">🐙</div>
+            <strong>GitHub</strong>
+            <span class="tiny">Simpan kod &amp; publish game live!</span>
+          </div>
+          <div class="plugin-card" data-plugin="drive" onclick="togglePlugin(this, 'Google Drive menyimpan fail projek, gambar, audio atau rujukan supaya AI boleh akses bila-bila masa.')">
+            <div class="plugin-check">✓</div>
+            <div style="font-size:1.7rem;">📁</div>
+            <strong>Google Drive</strong>
+            <span class="tiny">Simpan fail, gambar &amp; aset projek</span>
+          </div>
+          <div class="plugin-card" data-plugin="docs" onclick="togglePlugin(this, 'Google Docs digunakan untuk menulis jalan cerita game, watak, skrip dialog atau peraturan pertandingan!')">
+            <div class="plugin-check">✓</div>
+            <div style="font-size:1.7rem;">📝</div>
+            <strong>Google Docs</strong>
+            <span class="tiny">Tulis jalan cerita &amp; peraturan game</span>
+          </div>
+          <div class="plugin-card" data-plugin="sheets" onclick="togglePlugin(this, 'Google Sheets sangat POWER! Boleh jadi database online untuk simpan skor tertinggi &amp; data game multiplayer kelas!')">
+            <div class="plugin-check">✓</div>
+            <div style="font-size:1.7rem;">📊</div>
+            <strong>Google Sheets</strong>
+            <span class="tiny">Simpan skor &amp; data online!</span>
+          </div>
+          <div class="plugin-card" data-plugin="slides" onclick="togglePlugin(this, 'Google Slides membantu anda buat persembahan demo game untuk dibentangkan depan guru &amp; kawan-kawan!')">
+            <div class="plugin-check">✓</div>
+            <div style="font-size:1.7rem;">🎞️</div>
+            <strong>Google Slides</strong>
+            <span class="tiny">Bentang idea &amp; hasil game anda</span>
+          </div>
+          <div class="plugin-card" data-plugin="calendar" onclick="togglePlugin(this, 'Google Calendar tolong susun jadual bengkel, tarikh hantar projek &amp; peringatan kemas kini game.')">
+            <div class="plugin-check">✓</div>
+            <div style="font-size:1.7rem;">📅</div>
+            <strong>Google Calendar</strong>
+            <span class="tiny">Jadual kelas &amp; deadline projek</span>
+          </div>
+          <div class="plugin-card" data-plugin="gmail" onclick="togglePlugin(this, 'Gmail (Email) membolehkan AI bantu draf emel jemputan main game atau semak notifikasi penting.')">
+            <div class="plugin-check">✓</div>
+            <div style="font-size:1.7rem;">✉️</div>
+            <strong>Email (Gmail)</strong>
+            <span class="tiny">Terima info &amp; kongsi link game</span>
+          </div>
+        </div>
+
+        <div class="callout purple" style="margin-top:12px;">
+          <div>✨</div>
+          <div id="pluginTip"><strong>Klik setiap kad</strong> di atas apabila anda sudah tekan <strong>+ Add</strong> dalam Marketplace Antigravity! Plugin yang dah ditambah akan muncul di tab <em>Installed</em>.</div>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: CREATE REPO DI GITHUB -->
+      <section class="slide" data-title="Cipta Repo GitHub" data-note="Kesilapan paling kerap pelajar: memilih 'Private' atau meletakkan ruang kosong dalam nama repo. Ingatkan mereka: 1) Huruf kecil + sengkang (-) 2) Wajib PUBLIC supaya GitHub Pages percuma 3) Tanda 'Add a README file'.">
+        <span class="slide-kicker amber">📁 Level 4A • Sediakan Rumah Game</span>
+        <h2>Cipta Repositori Baru di GitHub</h2>
+        <p class="lead">Satu repositori = satu kotak khas untuk menyimpan semua fail game anda.</p>
+
+        <div class="grid-2" style="align-items:center;">
+          <ol class="steps">
+            <li class="step-item">
+              <div class="step-num">1</div>
+              <div>Di <code>github.com</code>, klik ikon <strong>+</strong> (atas kanan) → pilih <strong>New repository</strong>.</div>
+            </li>
+            <li class="step-item">
+              <div class="step-num purple">2</div>
+              <div><strong>Repository name:</strong> Taip <code>game-pertama-saya</code> <em>(huruf kecil, guna sengkang <code>-</code>, tiada space!)</em></div>
+            </li>
+            <li class="step-item">
+              <div class="step-num green">3</div>
+              <div>Pilih <strong>Public</strong> 🌐 — wajib supaya game boleh dimain online secara percuma!</div>
+            </li>
+            <li class="step-item">
+              <div class="step-num amber">4</div>
+              <div>Tanda ✅ <strong>Add a README file</strong>, kemudian klik butang hijau <strong>Create repository</strong>!</div>
+            </li>
+          </ol>
+
+          <div class="mock-window">
+            <div class="mock-bar">
+              <span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span>
+              <span class="mock-url">github.com/new</span>
+            </div>
+            <div class="mock-body" style="display:flex; flex-direction:column; gap:11px; font-size:0.86rem;">
+              <strong>Create a new repository</strong>
+              <div>
+                <div class="tiny"><strong>Repository name *</strong></div>
+                <div style="margin-top:4px; padding:8px 11px; border:2px solid var(--primary); border-radius:9px; background:var(--surface-soft); font-family:var(--font-mono); font-weight:700;">game-pertama-saya</div>
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <span class="tag green">◉ Public (Pilih Ini!)</span>
+                <span class="tag">○ Private</span>
+              </div>
+              <div style="padding:8px 11px; border:1.5px solid var(--success); border-radius:9px; background:var(--success-soft); font-weight:700; color:var(--success);">
+                ☑ Add a README file
+              </div>
+              <div style="align-self:flex-end; padding:9px 16px; border-radius:9px; background:#16a34a; color:#fff; font-weight:800;">
+                Create repository
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: ADD PROJECT GITHUB DI ANTIGRAVITY -->
+      <section class="slide" data-title="Add Project GitHub" data-note="Tunjukkan kedua-dua cara — Cara A melalui Create Project lebih jelas untuk pemula, manakala Cara B (dropdown kotak mesej) sangat laju. Untuk pengguna telefon, tekankan memilih mod 'Remote' sebelum memilih repo.">
+        <span class="slide-kicker amber">🔗 Level 4B • Sambung &amp; Mula Berkarya!</span>
+        <h2>Add Project GitHub dalam Antigravity</h2>
+        <p class="lead">Sambungkan repo <code>game-pertama-saya</code> ke Antigravity supaya AI boleh terus cipta &amp; simpan fail!</p>
+
+        <div class="grid-3">
+          <div class="card" style="border-color: var(--primary);">
+            <span class="tag blue">Cara A • Web / Desktop</span>
+            <h3 style="margin-top:8px;">Melalui Create Project</h3>
+            <ol style="margin:8px 0 0; padding-left:18px; font-size:0.86rem; display:flex; flex-direction:column; gap:6px;">
+              <li>Klik <strong>Create Project</strong> (atau <code>+ &gt; New Remote Project</code>)</li>
+              <li>Klik <strong>Add Resource → GitHub</strong></li>
+              <li>Klik <em>Connect GitHub</em> jika diminta</li>
+              <li>Pilih repo <code>game-pertama-saya</code></li>
+              <li>Beri nama projek → tekan <strong>Create</strong>!</li>
+            </ol>
+          </div>
+
+          <div class="card" style="border-color: var(--secondary);">
+            <span class="tag purple">Cara B • Pintasan Laju</span>
+            <h3 style="margin-top:8px;">Terus Dari Kotak Mesej</h3>
+            <ol style="margin:8px 0 0; padding-left:18px; font-size:0.86rem; display:flex; flex-direction:column; gap:6px;">
+              <li>Lihat menu pilihan projek di atas kotak taip mesej</li>
+              <li>Pilih <strong>Remote → GitHub Repositories</strong></li>
+              <li>Klik repo <code>game-pertama-saya</code></li>
+              <li>Siap! Antigravity terus sediakan ruang kerja awan 🎉</li>
+            </ol>
+          </div>
+
+          <div class="card" style="border-color: var(--success);">
+            <span class="tag green">Di Phone App 📱</span>
+            <h3 style="margin-top:8px;">Guna Dari Telefon!</h3>
+            <ol style="margin:8px 0 0; padding-left:18px; font-size:0.86rem; display:flex; flex-direction:column; gap:6px;">
+              <li>Tekan <strong>Ask anything</strong> / mulakan chat baru</li>
+              <li>Pastikan suis <em>Devices</em> pilih <strong>Remote</strong></li>
+              <li>Pilih repo GitHub &amp; branch <code>main</code></li>
+              <li>Taip prompt game anda &amp; tekan <strong>Send</strong>!</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="callout green">
+          <div>🎮</div>
+          <div><strong>Anda sudah bersedia untuk mula berkarya!</strong> Apa-apa kod yang AI hasilkan dalam projek ini akan terus wujud bersama repositori GitHub anda.</div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: FORMULA PROMPT AJAIB -->
+      <section class="slide" data-title="Formula Prompt" data-note="Ajarkan pelajar beza prompt ringkas ('buat game ular') vs prompt hebat yang menyatakan kawalan telefon + bunyi + markah + 1 fail index.html. Bila prompt jelas, hasil pertama terus padu!">
+        <span class="slide-kicker rose">🧙 Rahsia Prompt Hebat</span>
+        <h2>Formula 4 Bahan untuk Prompt Game Padu!</h2>
+        <p class="lead">Jangan cuma tulis <em>"buat game ular"</em> — guna resipi rahsia ini supaya game terus nampak macam pro!</p>
+
+        <div class="formula-row" style="margin-bottom:16px;">
+          <div class="formula-block" style="border-color:var(--primary);">
+            <span class="tag blue">1. Idea</span>
+            <strong style="margin-top:8px;">Nama &amp; Genre</strong>
+            <span class="tiny">Contoh: Game Ular Neon, Flappy Rocket, atau Kuiz Kilat Online</span>
+          </div>
+          <div class="formula-block" style="border-color:var(--secondary);">
+            <span class="tag purple">2. Cara Main</span>
+            <strong style="margin-top:8px;">Kawalan HP &amp; PC</strong>
+            <span class="tiny">Anak panah keyboard + butang sentuh/swipe untuk skrin telefon!</span>
+          </div>
+          <div class="formula-block" style="border-color:var(--warning);">
+            <span class="tag amber">3. Visual &amp; Audio</span>
+            <strong style="margin-top:8px;">Cantik &amp; Ada Bunyi</strong>
+            <span class="tiny">Warna ceria/neon, animasi partikel &amp; bunyi beep guna Web Audio API</span>
+          </div>
+          <div class="formula-block" style="border-color:var(--success);">
+            <span class="tag green">4. Teknikal</span>
+            <strong style="margin-top:8px;">1 Fail `index.html`</strong>
+            <span class="tiny">Responsif, skor tertinggi (<code>localStorage</code>) &amp; butang Main Semula</span>
+          </div>
+        </div>
+
+        <div class="mock-window">
+          <div class="mock-bar">
+            <span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span>
+            <span class="mock-url">Tips Tambah Kuasa (Ubah Suai Lepas Game Siap!)</span>
+          </div>
+          <div class="mock-body" style="display:flex; gap:8px; flex-wrap:wrap;">
+            <span class="tag blue">“Tambah level laju setiap 10 mata!”</span>
+            <span class="tag purple">“Tukar watak jadi kucing angkasa!”</span>
+            <span class="tag amber">“Tambah power-up perisai emas!”</span>
+            <span class="tag green">“Tambah butang bisukan bunyi 🔇”</span>
+            <span class="tag rose">“Jadikan warna tema gelap &amp; bercahaya!”</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: 5 PROMPT GAME (1-3) -->
+      <section class="slide" data-title="Prompt Game 1–3" data-note="Ini masa paling seronok! Suruh pelajar pilih SATU game kegemaran mereka dahulu. Klik 'Salin Prompt', paste ke Antigravity. Boleh klik 'Cuba Demo Mini' untuk bakar semangat mereka!">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; margin-bottom:10px;">
+          <div>
+            <span class="slide-kicker rose">🎮 Level 5A • 5 Prompt Popular (1–3)</span>
+            <h2 style="margin-bottom:4px;">Pilih Game Pertama Anda &amp; Salin!</h2>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a class="btn btn-success btn-sm" href="./games/index.html" target="_blank" rel="noopener">🎮 Galeri 6 Demo</a>
+            <button class="btn btn-secondary btn-sm" onclick="openMiniGame()">▶ Cuba Demo Mini (Tangkap Bintang)</button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <!-- GAME 1 -->
+          <div class="prompt-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:1.8rem;">🐍</span>
+              <span class="tag green">Mudah ⭐</span>
+            </div>
+            <h3 style="margin:0;">1. Ular Neon (Snake)</h3>
+            <span class="tiny">Klasik sepanjang zaman • Kawalan: Arrow / Swipe / D-Pad</span>
+            <div class="prompt-preview" id="prompt1">Bina satu game HTML lengkap bertajuk "Ular Neon" dalam satu fail index.html sahaja (tiada fail luar/CDN).
+
+Syarat game:
+- Reka bentuk moden bertema neon gelap dengan papan grid berkilau dan responsif untuk komputer serta telefon.
+- Kawalan: Kekunci anak panah / WASD untuk PC, serta butang arah (D-pad) dan sentuhan swipe untuk telefon pintar.
+- Ada makanan biasa (+10 mata) dan buah emas bonus (+30 mata yang hilang selepas 6 saat).
+- Kelajuan ular bertambah sedikit demi sedikit setiap kali skor meningkat.
+- Tambah kesan bunyi ringkas guna Web Audio API (ada butang on/off bunyi), kesan partikel bila makan, skor tertinggi disimpan dalam localStorage, butang Pause, dan skrin Game Over dengan butang "Main Semula".
+- Gunakan Bahasa Melayu untuk semua teks butang dan arahan.</div>
+            <div class="prompt-actions">
+              <button class="btn btn-primary btn-sm" onclick="copyFromId('prompt1', 'Prompt Ular Neon disalin!')">📋 Salin</button>
+              <button class="btn btn-outline btn-sm" onclick="viewPrompt('1. Ular Neon (Snake)', 'prompt1')">👁️ Lihat</button>
+              <a class="btn btn-success btn-sm" href="./games/ular-neon.html" target="_blank" rel="noopener">▶ Demo</a>
+            </div>
+          </div>
+
+          <!-- GAME 2 -->
+          <div class="prompt-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:1.8rem;">🚀</span>
+              <span class="tag green">Mudah ⭐</span>
+            </div>
+            <h3 style="margin:0;">2. Roket Terbang (Flappy)</h3>
+            <span class="tiny">Satu sentuhan ketagih! • Kawalan: Tap / Klik / Space</span>
+            <div class="prompt-preview" id="prompt2">Bina satu game HTML lengkap bertajuk "Roket Terbang" (gaya Flappy Bird) dalam satu fail index.html sahaja (100% kendiri tanpa CDN).
+
+Syarat game:
+- Pemain kawal roket comel melepasi celah tiang laser angkasa dengan 1 sentuhan (tap skrin / klik tetikus / tekan Space).
+- Latar belakang langit angkasa parallax dengan bintang bergerak dan awan bercahaya.
+- Fizik graviti yang lembut dan adil untuk kanak-kanak 10–18 tahun (saiz celah selesa di permulaan, makin mencabar lepas 10 mata).
+- Beri pingat Gangsa (5 mata), Perak (15 mata) dan Emas (30 mata) pada skrin tamat.
+- Tambah kesan bunyi lonjak, kutip mata, dan langgar guna Web Audio API (dengan butang bisu).
+- Simpan skor tertinggi dalam localStorage dan responsif penuh di telefon serta laptop. Semua teks dalam Bahasa Melayu.</div>
+            <div class="prompt-actions">
+              <button class="btn btn-primary btn-sm" onclick="copyFromId('prompt2', 'Prompt Roket Terbang disalin!')">📋 Salin</button>
+              <button class="btn btn-outline btn-sm" onclick="viewPrompt('2. Roket Terbang (Flappy)', 'prompt2')">👁️ Lihat</button>
+              <a class="btn btn-success btn-sm" href="./games/roket-terbang.html" target="_blank" rel="noopener">▶ Demo</a>
+            </div>
+          </div>
+
+          <!-- GAME 3 -->
+          <div class="prompt-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:1.8rem;">🧱</span>
+              <span class="tag amber">Sederhana ⭐⭐</span>
+            </div>
+            <h3 style="margin:0;">3. Pecah Bata Angkasa</h3>
+            <span class="tiny">Power-up padu! • Kawalan: Mouse / Drag / Arrow</span>
+            <div class="prompt-preview" id="prompt3">Bina satu game HTML lengkap bertajuk "Pecah Bata Angkasa" (Breakout) dalam satu fail index.html sahaja.
+
+Syarat game:
+- Gunakan HTML5 Canvas yang tajam dan responsif untuk skrin telefon serta komputer.
+- Kawal papan pantul menggunakan sentuhan seret (touch drag) di telefon, tetikus, atau kekunci kiri/kanan di PC.
+- Sediakan 3 tahap (level) dengan susunan bata warna-warni berbeza dan ada bata keras yang perlu kena 2 kali.
+- Tambah 3 jenis power-up yang jatuh: "Bola Tambahan" (multi-ball), "Papan Lebar", dan "+1 Nyawa".
+- Sistem 3 nyawa, skor tertinggi disimpan dalam localStorage, kesan percikan partikel apabila bata pecah, dan bunyi ceria Web Audio API.
+- Semua antara muka, menu mula, dan skrin menang/kalah dalam Bahasa Melayu.</div>
+            <div class="prompt-actions">
+              <button class="btn btn-primary btn-sm" onclick="copyFromId('prompt3', 'Prompt Pecah Bata disalin!')">📋 Salin</button>
+              <button class="btn btn-outline btn-sm" onclick="viewPrompt('3. Pecah Bata Angkasa', 'prompt3')">👁️ Lihat</button>
+              <a class="btn btn-success btn-sm" href="./games/pecah-bata.html" target="_blank" rel="noopener">▶ Demo</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 12: 5 PROMPT GAME (4-5) + IDEA BONUS -->
+      <section class="slide" data-title="Prompt Game 4–5" data-note="Game Padanan Kad Memori sangat popular dengan pelajar lebih muda (10–13 tahun), manakala Tembak Meteor pula disukai remaja yang mahu aksi! Galakkan mereka ubah emoji atau tema ikut minat masing-masing.">
+        <span class="slide-kicker rose">🎮 Level 5B • 5 Prompt Popular (4–5)</span>
+        <h2>Lagi 2 Game Popular + Idea Bonus!</h2>
+        <p class="lead">Ubah tema, emoji, atau nama game sesuka hati — jadikan ia 100% milik anda!</p>
+
+        <div class="grid-2" style="margin-bottom:14px;">
+          <!-- GAME 4 -->
+          <div class="prompt-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:1.8rem;">🧠</span>
+              <span class="tag green">Mudah ⭐</span>
+            </div>
+            <h3 style="margin:0;">4. Padanan Kad Memori Emoji</h3>
+            <span class="tiny">Uji ingatan pantas! • Kawalan: Sentuh / Klik</span>
+            <div class="prompt-preview" id="prompt4">Bina satu game HTML lengkap bertajuk "Padanan Kad Memori" dalam satu fail index.html sahaja (tanpa fail luar).
+
+Syarat game:
+- Reka bentuk ceria dan mesra telefon dengan animasi kad berpusing 3D yang lembut.
+- Pengguna boleh pilih 3 tema emoji: Haiwan 🐾, Buah-Buahan 🍉, atau Angkasa 🚀.
+- Sediakan 3 tahap kesukaran: Mudah (4x3), Sederhana (4x4), dan Hebat (6x4).
+- Paparkan pemasa (timer), bilangan percubaan, sistem kombo berturut-turut, dan simpan rekod terbaik bagi setiap tahap dalam localStorage.
+- Tambah kesan bunyi flip kad, padan betul, dan konfeti sambutan bila semua kad siap dipadankan!
+- Semua teks dalam Bahasa Melayu.</div>
+            <div class="prompt-actions">
+              <button class="btn btn-primary btn-sm" onclick="copyFromId('prompt4', 'Prompt Kad Memori disalin!')">📋 Salin</button>
+              <button class="btn btn-outline btn-sm" onclick="viewPrompt('4. Padanan Kad Memori Emoji', 'prompt4')">👁️ Lihat</button>
+              <a class="btn btn-success btn-sm" href="./games/kad-memori.html" target="_blank" rel="noopener">▶ Demo</a>
+            </div>
+          </div>
+
+          <!-- GAME 5 -->
+          <div class="prompt-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:1.8rem;">☄️</span>
+              <span class="tag amber">Sederhana ⭐⭐</span>
+            </div>
+            <h3 style="margin:0;">5. Tembak Meteor (Space Shooter)</h3>
+            <span class="tiny">Aksi Boss Wave! • Kawalan: Drag / Arrow (Auto-Fire)</span>
+            <div class="prompt-preview" id="prompt5">Bina satu game HTML lengkap bertajuk "Tembak Meteor" dalam satu fail index.html sahaja (tiada CDN luar).
+
+Syarat game:
+- Kapal angkasa menembak laser secara automatik (auto-fire) supaya mudah dimain di telefon dan PC.
+- Pemain gerak kapal menggunakan sentuhan seret (touch drag), tetikus, atau kekunci WASD / anak panah.
+- Meteor jatuh dengan saiz berbeza dan jumlah nyawa (HP) berbeza; setiap 30 saat muncul "Boss Meteor" gergasi dengan bar nyawa di atas skrin!
+- Power-up yang jatuh: Tembakan 3 Arah (Triple Shot) dan Perisai Pelindung (Shield).
+- Tambah latar bintang bergerak, efek letupan partikel, goncangan skrin ringan bila meletup, bunyi laser &amp; letupan Web Audio API, skor tertinggi localStorage, dan skrin Game Over dalam Bahasa Melayu.</div>
+            <div class="prompt-actions">
+              <button class="btn btn-primary btn-sm" onclick="copyFromId('prompt5', 'Prompt Tembak Meteor disalin!')">📋 Salin</button>
+              <button class="btn btn-outline btn-sm" onclick="viewPrompt('5. Tembak Meteor (Space Shooter)', 'prompt5')">👁️ Lihat</button>
+              <a class="btn btn-success btn-sm" href="./games/tembak-meteor.html" target="_blank" rel="noopener">▶ Demo</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="padding:14px 16px;">
+          <strong>💡 Idea Bonus untuk Yang Dah Siap Awal:</strong>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+            <span class="tag">🦖 Dino Lompat Kaktus</span>
+            <span class="tag">🍎 Tangkap Buah Segar</span>
+            <span class="tag">❌⭕ Tic-Tac-Toe vs AI</span>
+            <span class="tag">✊✋✌️ Batu Gunting Kertas</span>
+            <span class="tag">⚡ Refleks Klik Warna</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 13: BOSS LEVEL - GOOGLE SHEETS ONLINE MULTIPLAYER -->
+      <section class="slide boss-slide" data-title="Boss: Online Sheets" data-note="Ini bahagian paling WOW untuk pelajar 10–18 tahun! Terangkan bahawa game HTML biasa hanya simpan skor di telefon sendiri. Dengan Google Sheets + Apps Script Web App percuma, SEMUA pemain dalam kelas berkongsi satu Papan Pendahulu Live secara online! Nota: prompt suruh Antigravity buat mod 'Demo/Offline' juga supaya game terus boleh dimain walaupun belum paste URL Sheet.">
+        <span class="slide-kicker amber">🏆 BOSS LEVEL • Mudah Tapi ADVANCE!</span>
+        <h2>Game Online Guna <span class="grad-text">Google Sheets</span>!</h2>
+        <p class="lead" style="margin-bottom:12px;">
+          Ubah Google Sheets percuma menjadi <strong>database multiplayer / papan skor global live</strong> untuk semua kawan dalam kelas!
+        </p>
+
+        <!-- RAJAH ALIRAN SVG -->
+        <div class="card" style="padding:10px 12px; margin-bottom:10px; overflow-x:auto;">
+          <svg viewBox="0 0 820 88" style="width:100%; min-width:560px; height:auto; display:block;" aria-label="Rajah sambungan game ke Google Sheets">
+            <rect x="6" y="16" width="160" height="62" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+            <text x="86" y="43" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1e3a8a">📱 Pemain Ramai</text>
+            <text x="86" y="62" text-anchor="middle" font-size="11" fill="#1e40af">HP &amp; Laptop Kelas</text>
+
+            <path d="M174 52 L222 52" stroke="#3b82f6" stroke-width="3" marker-end="url(#arrBlue)"/>
+            <rect x="176" y="21" width="48" height="19" rx="9" fill="#2563eb"/>
+            <text x="200" y="34" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">Hantar</text>
+
+            <rect x="234" y="16" width="168" height="62" rx="14" fill="#ede9fe" stroke="#7c3aed" stroke-width="2.5"/>
+            <text x="318" y="43" text-anchor="middle" font-size="13.5" font-weight="800" fill="#4c1d95">🎮 Game HTML</text>
+            <text x="318" y="62" text-anchor="middle" font-size="11" fill="#5b21b6">index.html (GitHub)</text>
+
+            <path d="M410 52 L456 52" stroke="#8b5cf6" stroke-width="3" marker-end="url(#arrPurple)"/>
+            <rect x="413" y="21" width="44" height="19" rx="9" fill="#7c3aed"/>
+            <text x="435" y="34" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">JSON</text>
+
+            <rect x="468" y="16" width="160" height="62" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+            <text x="548" y="43" text-anchor="middle" font-size="13.5" font-weight="800" fill="#78350f">⚡ Apps Script</text>
+            <text x="548" y="62" text-anchor="middle" font-size="11" fill="#92400e">Web App (Percuma!)</text>
+
+            <path d="M636 52 L668 52" stroke="#10b981" stroke-width="3" marker-end="url(#arrGreen)"/>
+
+            <rect x="678" y="16" width="136" height="62" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="2.5"/>
+            <text x="746" y="43" text-anchor="middle" font-size="13.5" font-weight="800" fill="#065f46">📊 Sheets</text>
+            <text x="746" y="62" text-anchor="middle" font-size="11" fill="#047857">Skor Live Global!</text>
+
+            <defs>
+              <marker id="arrBlue" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#3b82f6"/></marker>
+              <marker id="arrPurple" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#8b5cf6"/></marker>
+              <marker id="arrGreen" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#10b981"/></marker>
+            </defs>
+          </svg>
+        </div>
+
+        <div class="grid-2" style="align-items:stretch;">
+          <div class="prompt-card" style="border-color:var(--warning); padding:13px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h3 style="margin:0;">Prompt: Kuiz Kilat Online (Multiplayer)</h3>
+              <span class="tag amber">Advance ⭐⭐⭐</span>
+            </div>
+            <div class="prompt-preview" id="promptBoss" style="max-height:142px;">Bina satu game HTML "Kuiz Kilat Online" yang bersambung dengan Google Sheets sebagai database skor &amp; papan pendahulu multiplayer secara percuma!
+
+Hasilkan 3 fail dalam projek ini:
+1. index.html (game lengkap responsif telefon &amp; PC, semua teks Bahasa Melayu)
+2. Code.gs (kod Google Apps Script Web App untuk Google Sheets)
+3. PANDUAN-SHEET.md (langkah ringkas Bahasa Melayu untuk pelajar 10–18 tahun)
+
+Ciri Game (index.html):
+- Pemain masukkan Nama Panggilan, pilih Avatar emoji (🐯🚀🤖🎮🦄), dan Kod Bilik (contoh: KELAS1).
+- Pusingan 60 saat soalan pantas (Sains, Matematik mudah, Geografi Malaysia &amp; Teknologi) dengan sistem kombo/streak bonus x2 dan efek bunyi Web Audio API.
+- Hantar skor terus ke URL Web App Google Sheets menggunakan fetch POST dengan Content-Type: "text/plain" (elak masalah CORS dari GitHub Pages).
+- Paparkan Papan Pendahulu Live (Top 10 pemain mengikut Kod Bilik &amp; Global) yang auto-refresh setiap 10 saat dengan lencana emas/perak/gangsa.
+- Penting: Sediakan butang "Tetapan URL Sheet" dalam app DAN mod Demo/Lokal (localStorage) supaya game tetap boleh dimain serta-merta walaupun URL Google Sheets belum diisi!
+
+Ciri Code.gs:
+- Cipta lajur automatik pada helaian pertama jika belum wujud: Masa, Bilik, Nama, Avatar, Skor, Betul, Status.
+- Sediakan fungsi doPost(e) untuk simpan data pemain baru dan doGet(e) untuk pulangkan senarai Top 20 skor tertinggi dalam format JSON (guna LockService supaya selamat bila ramai pelajar hantar serentak!).</div>
+            <div class="prompt-actions">
+              <button class="btn btn-primary btn-sm" onclick="copyFromId('promptBoss', 'Prompt Boss Google Sheets disalin!')">📋 Salin</button>
+              <button class="btn btn-outline btn-sm" onclick="viewPrompt('Boss Level: Kuiz Kilat Online (Google Sheets)', 'promptBoss')">👁️ Lihat</button>
+              <a class="btn btn-success btn-sm" href="./games/kuiz-kilat-online.html" target="_blank" rel="noopener">▶ Demo Online</a>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="card" style="padding:14px;">
+              <h3 style="margin-bottom:6px;">3 Langkah Sambung Google Sheets:</h3>
+              <ol style="margin:0; padding-left:18px; font-size:0.86rem; display:flex; flex-direction:column; gap:5px;">
+                <li>Buat Google Sheet baru (atau suruh AI plugin Google Sheets buatkan!).</li>
+                <li>Klik menu <strong>Extensions → Apps Script</strong>, tampal kod <code>Code.gs</code>, kemudian tekan <strong>Deploy → New deployment → Web app</strong> (<em>Who has access: Anyone</em>).</li>
+                <li>Salin <strong>Web App URL</strong> (tamat dengan <code>/exec</code>) dan tampal ke dalam tetapan game atau beri semula kepada Antigravity!</li>
+              </ol>
+            </div>
+            <div class="card" style="padding:12px; overflow-x:auto;">
+              <strong style="font-size:0.82rem; display:block; margin-bottom:6px;">📊 Contoh Data Masuk Live Dalam Google Sheets:</strong>
+              <table class="sheet-table">
+                <thead>
+                  <tr><th>Bilik</th><th>Nama</th><th>Avatar</th><th>Skor</th><th>Betul</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>KELAS1</td><td>Aina</td><td>🦄</td><td>420</td><td>14</td></tr>
+                  <tr><td>KELAS1</td><td>Hakim</td><td>🚀</td><td>390</td><td>13</td></tr>
+                  <tr><td>KELAS1</td><td>Mei</td><td>🤖</td><td>350</td><td>12</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 14: PUSH & RUN ACTION DI GITHUB -->
+      <section class="slide" data-title="Push & Run Action" data-note="Pilih tab ikut tahap pelajar! Untuk kebanyakan pelajar 10–14 tahun, Tab 1 (Prompt AI automatik) paling senang. Untuk pelajar 14–18 tahun atau guru yang mahu ajar Git sebenar, guna Tab 2 (arahan terminal copy-paste) dan Tab 3 (fail workflow GitHub Pages Actions).">
+        <span class="slide-kicker">⚙️ Level 6A • Simpan &amp; Lancarkan</span>
+        <h2>Push &amp; Run Action di GitHub (Copy-Paste!)</h2>
+        <p class="lead" style="margin-bottom:12px;">Pilih cara paling mudah untuk anda — dari 1 ayat prompt AI hinggalah arahan Git sebenar!</p>
+
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab(event, 'tabAi')">✨ Cara 1: Suruh AI Buat (Paling Mudah!)</button>
+          <button class="tab-btn" onclick="switchTab(event, 'tabGit')">💻 Cara 2: Arahan Git Terminal</button>
+          <button class="tab-btn" onclick="switchTab(event, 'tabYaml')">⚡ Cara 3: Kod GitHub Action (.yml)</button>
+        </div>
+
+        <div class="tab-panel active" id="tabAi">
+          <div class="card">
+            <h3 style="margin-bottom:6px;">Salin &amp; Tampal Prompt Ini ke Antigravity:</h3>
+            <pre class="code-box" id="gitPromptBox">Simpan fail utama game saya sebagai index.html.
+Kemudian buatkan fail GitHub Actions workflow di .github/workflows/pages.yml
+untuk menerbitkan repositori ini ke GitHub Pages dari branch main.
+Akhir sekali, jalankan git add, commit, dan push ke branch main di GitHub!</pre>
+            <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="copyFromId('gitPromptBox', 'Prompt Auto Push & Pages disalin!')">📋 Salin Prompt Ini</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="tabGit">
+          <div class="card">
+            <h3 style="margin-bottom:6px;">Copy-Paste Arahan Terminal Ini Satu Persatu:</h3>
+            <pre class="code-box" id="gitCmdBox">git status
+git add .
+git commit -m "Tambah game HTML pertama saya"
+git push origin main</pre>
+            <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button class="btn btn-primary btn-sm" onclick="copyFromId('gitCmdBox', 'Arahan Git disalin!')">📋 Salin Semua Arahan</button>
+              <span class="tiny">💡 Jika guna branch lain, tukar <code>main</code> kepada nama branch anda.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="tabYaml">
+          <div class="card" style="padding:12px 14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+              <h3 style="margin:0;">Simpan di: <code>.github/workflows/pages.yml</code></h3>
+              <button class="btn btn-primary btn-sm" onclick="copyFromId('yamlBox', 'Fail workflow pages.yml disalin!')">📋 Salin Fail YAML</button>
+            </div>
+            <pre class="code-box" id="yamlBox" style="max-height:155px; font-size:0.74rem; padding:10px 12px;">name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+      - id: deployment
+        uses: actions/deploy-pages@v4</pre>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:10px; padding:11px 14px; border-color:var(--success);">
+          <strong style="color:var(--success);">▶️ Cara Aktifkan &amp; Run Action di GitHub.com:</strong>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px; margin-top:8px; font-size:0.86rem;">
+            <div><strong>1.</strong> Buka repo GitHub → tab <strong>Settings → Pages</strong></div>
+            <div><strong>2.</strong> Di bahagian <em>Source</em>, pilih <strong>GitHub Actions</strong></div>
+            <div><strong>3.</strong> Buka tab <strong>Actions → Deploy to GitHub Pages → Run workflow</strong></div>
+            <div><strong>4.</strong> Tunggu bulatan kuning bertukar menjadi tanda <strong>✅ HIJAU!</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 15: LIHAT HASIL GAME PUBLISH -->
+      <section class="slide" data-title="Lihat Game Live!" data-note="Aktiviti seronok: Suruh setiap pelajar taip username GitHub & nama repo mereka di kotak penjana link di skrin ini! Bila keluar link, suruh mereka kongsi di kumpulan kelas atau tukar telefon dengan kawan sebelah untuk main bersama!">
+        <span class="slide-kicker green">🌍 Level 6B • Game Anda Sudah Online!</span>
+        <h2>Jom Lihat &amp; Kongsi Hasil Game Anda!</h2>
+        <p class="lead">Taip username GitHub &amp; nama repo anda di bawah untuk dapatkan link rasmi game anda!</p>
+
+        <div class="url-gen" style="margin-bottom:16px;">
+          <div class="url-inputs">
+            <div>
+              <label for="ghUser">Username GitHub Anda</label>
+              <input id="ghUser" type="text" placeholder="contoh: alia-gamer" oninput="updateLiveUrl()" />
+            </div>
+            <div>
+              <label for="ghRepo">Nama Repositori Anda</label>
+              <input id="ghRepo" type="text" placeholder="contoh: game-pertama-saya" oninput="updateLiveUrl()" />
+            </div>
+          </div>
+          <div class="url-output">
+            <span id="liveUrlText">https://username.github.io/game-pertama-saya/</span>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-success btn-sm" onclick="copyLiveUrl()">📋 Salin Link</button>
+              <a id="openLiveBtn" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-sm" onclick="return checkLiveOpen()">🚀 Buka Game</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-emoji green">✅</div>
+            <h3>Di Mana Nak Cari Link?</h3>
+            <p class="muted" style="font-size:0.86rem; margin:0;">
+              Buka tab <strong>Actions</strong> (klik workflow hijau terbaru) atau pergi ke <strong>Settings → Pages</strong> — link akan terpapar di atas sekali!
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-emoji amber">🛠️</div>
+            <h3>Keluar Error 404?</h3>
+            <p class="muted" style="font-size:0.86rem; margin:0;">
+              Sabar, tunggu <strong>1–2 minit</strong> lalu <em>refresh</em>. Pastikan fail utama bernama <code>index.html</code> (semua huruf kecil!) dan repo ialah <strong>Public</strong>.
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-emoji purple">🎉</div>
+            <h3>Aktiviti Main Bersama!</h3>
+            <p class="muted" style="font-size:0.86rem; margin:0;">
+              Hantar link game anda kepada kawan sebelah. Cuba main game kawan &amp; cabar skor tertinggi hari ini!
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 16: PENUTUP & TAHNIAH -->
+      <section class="slide" data-title="Tahniah! Selesai" data-note="Klik butang 'Raikan Pencapaian!' untuk tembak konfeti meriah! Beri masa 5 minit untuk pameran game pelajar (Show & Tell) — pilih 2–3 sukarelawan untuk bentang game mereka di skrin utama.">
+        <div style="text-align:center; max-width:780px; margin:0 auto;">
+          <div style="font-size:3.6rem; margin-bottom:6px;" class="floaty">🏆</div>
+          <span class="slide-kicker green" style="margin:0 auto 12px;">✨ Misi Berjaya 100%</span>
+          <h1>Tahniah, <span class="grad-text">Pencipta Game Muda!</span></h1>
+          <p class="lead" style="margin:0 auto 20px;">
+            Hari ini anda bukan sekadar pemain — anda telah belajar membina, menyimpan &amp; menerbitkan game HTML sebenar ke seluruh dunia!
+          </p>
+
+          <div class="grid-4" style="margin-bottom:20px; text-align:left;">
+            <div class="card" style="padding:13px; border-color:var(--success);">
+              <strong>✅ Setup</strong>
+              <p class="tiny" style="margin:3px 0 0;">Web &amp; Phone App + Log masuk Google</p>
+            </div>
+            <div class="card" style="padding:13px; border-color:var(--success);">
+              <strong>✅ 7 Plugins</strong>
+              <p class="tiny" style="margin:3px 0 0;">GitHub, Drive, Docs, Sheets, Slides, Calendar &amp; Email</p>
+            </div>
+            <div class="card" style="padding:13px; border-color:var(--success);">
+              <strong>✅ Game Power</strong>
+              <p class="tiny" style="margin:3px 0 0;">5 Game HTML + Kuiz Online Sheets</p>
+            </div>
+            <div class="card" style="padding:13px; border-color:var(--success);">
+              <strong>✅ Live Online</strong>
+              <p class="tiny" style="margin:3px 0 0;">GitHub Push, Action &amp; Pages URL</p>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:18px;">
+            <button class="btn btn-secondary" onclick="launchConfetti(180)">🎉 Raikan Pencapaian!</button>
+            <a class="btn btn-success" href="./games/index.html" target="_blank" rel="noopener">🎮 Galeri 6 Demo</a>
+            <button class="btn btn-primary" onclick="goTo(10)">📋 Cuba Prompt Lain</button>
+            <button class="btn btn-outline" onclick="goTo(0)">↺ Mula Dari Awal</button>
+          </div>
+          <p class="tiny">Cabaran Seterusnya: Tambah bunyi latar, lukis watak sendiri, atau ajak ibu bapa lawan skor tertinggi di Google Sheets!</p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- NAVIGASI BAWAH -->
+    <footer class="bottom-nav">
+      <div class="bottom-inner">
+        <button class="btn btn-outline" id="btnPrev" onclick="prevSlide()">← Sebelumnya</button>
+        <div class="dots" id="dotsBar" aria-label="Pilih slide"></div>
+        <button class="btn btn-primary" id="btnNext" onclick="nextSlide()">Seterusnya →</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODAL: LIHAT PROMPT PENUH -->
+  <div class="modal-backdrop" id="promptModal" role="dialog" aria-modal="true" aria-labelledby="promptModalTitle" onclick="closeModalOnBg(event, 'promptModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="promptModalTitle" style="margin:0;">Prompt Penuh</h3>
+        <button class="icon-btn" onclick="closeModal('promptModal')">✖ Tutup</button>
+      </div>
+      <pre class="code-box" id="promptModalBody" style="white-space:pre-wrap; font-size:0.88rem; max-height:55dvh;"></pre>
+      <div style="margin-top:14px; display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="copyText(document.getElementById('promptModalBody').textContent, 'Prompt penuh disalin!')">📋 Salin Prompt Ini</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PETA SEMUA SLIDE -->
+  <div class="modal-backdrop" id="gridModal" role="dialog" aria-modal="true" aria-label="Peta Semua Slide" onclick="closeModalOnBg(event, 'gridModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 style="margin:0;">🗂️ Lompat Ke Mana-Mana Slide</h3>
+        <button class="icon-btn" onclick="closeModal('gridModal')">✖ Tutup</button>
+      </div>
+      <div class="overview-grid" id="overviewGrid"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: MINI GAME DEMO (TANGKAP BINTANG!) -->
+  <div class="modal-backdrop" id="gameModal" role="dialog" aria-modal="true" aria-label="Demo Mini Game Tangkap Bintang" onclick="closeModalOnBg(event, 'gameModal')">
+    <div class="modal-box" style="max-width:600px;">
+      <div class="modal-head">
+        <h3 style="margin:0;">⭐ Demo Mini: Tangkap Bintang! (20 Saat)</h3>
+        <button class="icon-btn" onclick="closeMiniGame()">✖ Tutup</button>
+      </div>
+      <p class="tiny" style="margin:0 0 10px;">Contoh game HTML mudah! Gerakkan bakul guna <strong>tetikus / sentuhan jari / kekunci ← →</strong>. Elak meteor merah!</p>
+      <div class="demo-canvas-wrap">
+        <canvas id="miniGameCanvas" width="540" height="320"></canvas>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:12px;">
+        <div style="display:flex; gap:10px; font-weight:800; font-size:0.9rem;">
+          <span>⭐ Skor: <span id="mgScore">0</span></span>
+          <span>⏱️ Masa: <span id="mgTime">20</span>s</span>
+          <span>🏆 Rekod: <span id="mgBest">0</span></span>
+        </div>
+        <button class="btn btn-success btn-sm" onclick="startMiniGame()">▶ Main / Ulang</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFIKASI -->
+  <div class="toast" id="toast">✅ Disalin!</div>
+
+  <script>
+    /* ============================================================
+       NAVIGASI SLIDE & KEADAAN
+    ============================================================ */
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const totalSlides = slides.length;
+    let current = 0;
+    const visited = new Set([0]);
+
+    const slideCounter = document.getElementById('slideCounter');
+    const progressFill = document.getElementById('progressFill');
+    const dotsBar = document.getElementById('dotsBar');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const notesEl = document.getElementById('teacherNotes');
+    const notesTitle = document.getElementById('notesTitle');
+    const notesBody = document.getElementById('notesBody');
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function buildDotsAndGrid() {
+      dotsBar.innerHTML = '';
+      const overviewGrid = document.getElementById('overviewGrid');
+      overviewGrid.innerHTML = '';
+      slides.forEach((s, i) => {
+        const d = document.createElement('button');
+        d.className = 'dot';
+        d.title = `Slide ${i + 1}: ${s.dataset.title || ''}`;
+        d.setAttribute('aria-label', d.title);
+        d.onclick = () => goTo(i);
+        dotsBar.appendChild(d);
+
+        const g = document.createElement('button');
+        g.className = 'overview-item';
+        g.innerHTML = `<div class="tiny" style="font-weight:800;">SLIDE ${pad(i + 1)}</div><div style="font-weight:800; font-size:0.9rem; margin-top:2px;">${s.dataset.title || ''}</div>`;
+        g.onclick = () => { goTo(i); closeModal('gridModal'); };
+        overviewGrid.appendChild(g);
+      });
+    }
+
+    function renderSlide() {
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      slideCounter.textContent = `${pad(current + 1)} / ${pad(totalSlides)}`;
+      progressFill.style.width = `${((current + 1) / totalSlides) * 100}%`;
+
+      btnPrev.disabled = current === 0;
+      btnPrev.style.opacity = current === 0 ? '0.45' : '1';
+      btnNext.textContent = current === totalSlides - 1 ? '🎉 Selesai!' : 'Seterusnya →';
+
+      const dots = dotsBar.querySelectorAll('.dot');
+      dots.forEach((d, i) => {
+        d.classList.toggle('active', i === current);
+        d.classList.toggle('visited', i !== current && visited.has(i));
+      });
+      if (dots[current]) dots[current].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+
+      const ovItems = document.querySelectorAll('.overview-item');
+      ovItems.forEach((it, i) => it.classList.toggle('active', i === current));
+
+      notesTitle.textContent = `Nota Guru — Slide ${current + 1}: ${slides[current].dataset.title || ''}`;
+      notesBody.textContent = slides[current].dataset.note || 'Tiada nota tambahan untuk slide ini.';
+
+      if (current === totalSlides - 1) launchConfetti(90);
+      try { localStorage.setItem('agy_slide_idx', String(current)); } catch (e) {}
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goTo(index) {
+      current = Math.max(0, Math.min(totalSlides - 1, index));
+      visited.add(current);
+      renderSlide();
+    }
+
+    function nextSlide() {
+      if (current === totalSlides - 1) {
+        launchConfetti(160);
+        showToast('🎉 Hebat! Semua slide selesai!');
+        return;
+      }
+      goTo(current + 1);
+    }
+
+    function prevSlide() { goTo(current - 1); }
+
+    /* KEKUNCI PAPAN KEKUNCI */
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea') return;
+      if (document.getElementById('gameModal').classList.contains('open')) return;
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        if (e.key === ' ') e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft') {
+        prevSlide();
+      } else if (e.key.toLowerCase() === 'n') {
+        toggleNotes();
+      } else if (e.key.toLowerCase() === 'g') {
+        openModal('gridModal');
+      } else if (e.key.toLowerCase() === 'f') {
+        toggleFull();
+      } else if (e.key === 'Escape') {
+        closeModal('promptModal');
+        closeModal('gridModal');
+        closeMiniGame();
+      }
+    });
+
+    /* SWIPE SENTUHAN UNTUK TELEFON */
+    let touchStartX = 0;
+    let touchStartY = 0;
+    document.getElementById('stage').addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+      touchStartY = e.changedTouches[0].clientY;
+    }, { passive: true });
+    document.getElementById('stage').addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) nextSlide();
+        else prevSlide();
+      }
+    }, { passive: true });
+
+    /* BUTANG BAR ATAS */
+    function toggleNotes() {
+      notesEl.classList.toggle('open');
+      document.getElementById('btnNotes').classList.toggle('active', notesEl.classList.contains('open'));
+    }
+    document.getElementById('btnNotes').onclick = toggleNotes;
+    document.getElementById('btnGrid').onclick = () => openModal('gridModal');
+
+    document.getElementById('btnTheme').onclick = () => {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      html.setAttribute('data-theme', next);
+      document.getElementById('themeIcon').textContent = next === 'dark' ? '☀️' : '🌙';
+      try { localStorage.setItem('agy_theme', next); } catch (e) {}
+    };
+
+    function toggleFull() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => showToast('Mod skrin penuh disekat oleh pelayar.'));
+      } else {
+        document.exitFullscreen?.();
+      }
+    }
+    document.getElementById('btnFull').onclick = toggleFull;
+
+    /* MODAL */
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function closeModalOnBg(e, id) {
+      if (e.target.id === id) {
+        if (id === 'gameModal') closeMiniGame();
+        else closeModal(id);
+      }
+    }
+
+    /* TOAST & SALIN TEKS */
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    async function copyText(text, msg = 'Berjaya disalin!') {
+      try {
+        await navigator.clipboard.writeText(text.trim());
+        showToast('✅ ' + msg);
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = text.trim();
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('✅ ' + msg);
+      }
+    }
+
+    function copyFromId(id, msg) {
+      const el = document.getElementById(id);
+      if (el) copyText(el.textContent, msg);
+    }
+
+    function viewPrompt(title, id) {
+      document.getElementById('promptModalTitle').textContent = title;
+      document.getElementById('promptModalBody').textContent = document.getElementById(id).textContent.trim();
+      openModal('promptModal');
+    }
+
+    /* TAB */
+    function switchTab(evt, panelId) {
+      const container = evt.target.closest('.slide');
+      container.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      container.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      evt.target.classList.add('active');
+      document.getElementById(panelId).classList.add('active');
+    }
+
+    /* CHECKLIST 7 PLUGIN */
+    function togglePlugin(card, tip) {
+      card.classList.toggle('checked');
+      document.getElementById('pluginTip').innerHTML = `<strong>${card.querySelector('strong').textContent}:</strong> ${tip}`;
+      updatePluginMeter();
+    }
+
+    function updatePluginMeter(silent = false) {
+      const cards = document.querySelectorAll('#pluginGrid .plugin-card');
+      const done = Array.from(cards).filter(c => c.classList.contains('checked')).length;
+      document.getElementById('pluginCount').textContent = `${done} / ${cards.length}`;
+      document.getElementById('pluginMeter').style.width = `${(done / cards.length) * 100}%`;
+      if (!silent && done === cards.length) {
+        launchConfetti(140);
+        showToast('🎉 Mantap! Semua 7 plugin dah disambung!');
+      }
+      const saved = Array.from(cards).filter(c => c.classList.contains('checked')).map(c => c.dataset.plugin);
+      try { localStorage.setItem('agy_plugins', JSON.stringify(saved)); } catch (e) {}
+    }
+
+    function resetPlugins() {
+      document.querySelectorAll('#pluginGrid .plugin-card').forEach(c => c.classList.remove('checked'));
+      updatePluginMeter(true);
+      showToast('Checklist plugin di-reset.');
+    }
+
+    /* PENJANA LINK GITHUB PAGES */
+    function cleanSlug(s) {
+      return (s || '').trim().toLowerCase().replace(/[^a-z0-9-_.]/g, '');
+    }
+    function updateLiveUrl() {
+      const user = cleanSlug(document.getElementById('ghUser').value) || 'username';
+      const repo = cleanSlug(document.getElementById('ghRepo').value) || 'game-pertama-saya';
+      const url = `https://${user}.github.io/${repo}/`;
+      document.getElementById('liveUrlText').textContent = url;
+      document.getElementById('openLiveBtn').href = url;
+    }
+    function copyLiveUrl() {
+      copyText(document.getElementById('liveUrlText').textContent, 'Link game live disalin!');
+    }
+    function checkLiveOpen() {
+      const u = cleanSlug(document.getElementById('ghUser').value);
+      if (!u) {
+        showToast('Taip username GitHub anda dahulu! 😊');
+        return false;
+      }
+      return true;
+    }
+
+    /* ============================================================
+       ENJIN KONFETI RINGAN
+    ============================================================ */
+    const cCanvas = document.getElementById('confettiCanvas');
+    const cCtx = cCanvas.getContext('2d');
+    let confetti = [];
+    let confettiRaf = null;
+
+    function resizeConfetti() {
+      cCanvas.width = window.innerWidth;
+      cCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti(count = 100) {
+      const colors = ['#2563eb', '#7c3aed', '#ec4899', '#f59e0b', '#10b981', '#38bdf8'];
+      for (let i = 0; i < count; i++) {
+        confetti.push({
+          x: Math.random() * cCanvas.width,
+          y: -20 - Math.random() * 140,
+          w: 7 + Math.random() * 7,
+          h: 4 + Math.random() * 6,
+          vx: (Math.random() - 0.5) * 4.5,
+          vy: 2.8 + Math.random() * 4.2,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.22,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 160 + Math.random() * 90
+        });
+      }
+      if (!confettiRaf) tickConfetti();
+    }
+
+    function tickConfetti() {
+      cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+      confetti = confetti.filter(p => p.life > 0 && p.y < cCanvas.height + 40);
+      for (const p of confetti) {
+        p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life -= 1;
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate(p.rot);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cCtx.restore();
+      }
+      if (confetti.length > 0) confettiRaf = requestAnimationFrame(tickConfetti);
+      else { cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height); confettiRaf = null; }
+    }
+
+    /* ============================================================
+       DEMO MINI GAME: TANGKAP BINTANG! (CANVAS)
+    ============================================================ */
+    const mgCanvas = document.getElementById('miniGameCanvas');
+    const mgCtx = mgCanvas.getContext('2d');
+    let mgState = { running: false, score: 0, time: 20, best: 0, playerX: 270, items: [], raf: null, timerId: null, spawnId: null, keys: {} };
+
+    try { mgState.best = Number(localStorage.getItem('agy_mg_best') || 0); } catch (e) {}
+    document.getElementById('mgBest').textContent = mgState.best;
+
+    function playBeep(freq = 660, dur = 0.08, type = 'sine') {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ctx = new AC();
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type; osc.frequency.value = freq;
+        g.gain.setValueAtTime(0.08, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function openMiniGame() {
+      openModal('gameModal');
+      drawMiniGameFrame('Tekan "Main / Ulang" untuk mula!');
+    }
+
+    function stopMiniGameLoops() {
+      mgState.running = false;
+      cancelAnimationFrame(mgState.raf);
+      clearInterval(mgState.timerId);
+      clearInterval(mgState.spawnId);
+    }
+
+    function closeMiniGame() {
+      stopMiniGameLoops();
+      closeModal('gameModal');
+    }
+
+    function startMiniGame() {
+      stopMiniGameLoops();
+      mgState.running = true;
+      mgState.score = 0;
+      mgState.time = 20;
+      mgState.items = [];
+      mgState.playerX = mgCanvas.width / 2;
+      document.getElementById('mgScore').textContent = 0;
+      document.getElementById('mgTime').textContent = 20;
+
+      mgState.spawnId = setInterval(() => {
+        const isBad = Math.random() < 0.24;
+        mgState.items.push({
+          x: 24 + Math.random() * (mgCanvas.width - 48),
+          y: -18,
+          speed: (isBad ? 3.4 : 2.6) + Math.random() * 2.2,
+          bad: isBad
+        });
+      }, 480);
+
+      mgState.timerId = setInterval(() => {
+        mgState.time -= 1;
+        document.getElementById('mgTime').textContent = mgState.time;
+        if (mgState.time <= 0) {
+          stopMiniGameLoops();
+          if (mgState.score > mgState.best) {
+            mgState.best = mgState.score;
+            document.getElementById('mgBest').textContent = mgState.best;
+            try { localStorage.setItem('agy_mg_best', String(mgState.best)); } catch (e) {}
+            launchConfetti(100);
+          }
+          drawMiniGameFrame(`Masa Tamat! Skor: ${mgState.score} ⭐`);
+        }
+      }, 1000);
+
+      loopMiniGame();
+    }
+
+    function loopMiniGame() {
+      if (!mgState.running) return;
+      if (mgState.keys.ArrowLeft) mgState.playerX -= 7;
+      if (mgState.keys.ArrowRight) mgState.playerX += 7;
+      mgState.playerX = Math.max(36, Math.min(mgCanvas.width - 36, mgState.playerX));
+
+      const px = mgState.playerX;
+      const py = mgCanvas.height - 34;
+
+      mgState.items.forEach(it => it.y += it.speed);
+      mgState.items = mgState.items.filter(it => {
+        if (Math.abs(it.x - px) < 40 && Math.abs(it.y - py) < 26) {
+          if (it.bad) {
+            mgState.score = Math.max(0, mgState.score - 2);
+            playBeep(180, 0.14, 'sawtooth');
+          } else {
+            mgState.score += 1;
+            playBeep(760, 0.08, 'triangle');
+          }
+          document.getElementById('mgScore').textContent = mgState.score;
+          return false;
+        }
+        return it.y < mgCanvas.height + 24;
+      });
+
+      drawMiniGameFrame();
+      mgState.raf = requestAnimationFrame(loopMiniGame);
+    }
+
+    function drawMiniGameFrame(banner = '') {
+      const w = mgCanvas.width, h = mgCanvas.height;
+      const grad = mgCtx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, '#0b1024');
+      grad.addColorStop(1, '#1e1b4b');
+      mgCtx.fillStyle = grad;
+      mgCtx.fillRect(0, 0, w, h);
+
+      // Bintang latar
+      mgCtx.fillStyle = 'rgba(255,255,255,0.45)';
+      for (let i = 0; i < 24; i++) {
+        mgCtx.fillRect((i * 83) % w, (i * 59) % h, 2, 2);
+      }
+
+      // Item jatuh
+      mgCtx.font = '26px sans-serif';
+      mgCtx.textAlign = 'center';
+      mgCtx.textBaseline = 'middle';
+      mgState.items.forEach(it => mgCtx.fillText(it.bad ? '☄️' : '⭐', it.x, it.y));
+
+      // Bakul/kapal pemain
+      mgCtx.fillStyle = '#38bdf8';
+      mgCtx.beginPath();
+      mgCtx.roundRect(mgState.playerX - 36, h - 42, 72, 22, 11);
+      mgCtx.fill();
+      mgCtx.font = '22px sans-serif';
+      mgCtx.fillText('🛸', mgState.playerX, h - 50);
+
+      if (banner) {
+        mgCtx.fillStyle = 'rgba(11,16,36,0.72)';
+        mgCtx.fillRect(0, h / 2 - 36, w, 72);
+        mgCtx.fillStyle = '#fff';
+        mgCtx.font = 'bold 20px system-ui, sans-serif';
+        mgCtx.fillText(banner, w / 2, h / 2);
+      }
+    }
+
+    function movePlayerPointer(clientX) {
+      const rect = mgCanvas.getBoundingClientRect();
+      mgState.playerX = ((clientX - rect.left) / rect.width) * mgCanvas.width;
+    }
+    mgCanvas.addEventListener('mousemove', e => movePlayerPointer(e.clientX));
+    mgCanvas.addEventListener('touchmove', e => {
+      if (e.touches[0]) movePlayerPointer(e.touches[0].clientX);
+    }, { passive: true });
+    document.addEventListener('keydown', e => { mgState.keys[e.key] = true; });
+    document.addEventListener('keyup', e => { mgState.keys[e.key] = false; });
+
+    /* MULA & PULIH KEADAAN */
+    buildDotsAndGrid();
+    try {
+      const savedTheme = localStorage.getItem('agy_theme');
+      if (savedTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.getElementById('themeIcon').textContent = '☀️';
+      }
+      const savedPlugins = JSON.parse(localStorage.getItem('agy_plugins') || '[]');
+      document.querySelectorAll('#pluginGrid .plugin-card').forEach(c => {
+        if (savedPlugins.includes(c.dataset.plugin)) c.classList.add('checked');
+      });
+      updatePluginMeter(true);
+      const savedIdx = parseInt(localStorage.getItem('agy_slide_idx') || '0', 10);
+      if (!isNaN(savedIdx) && savedIdx >= 0 && savedIdx < totalSlides) current = savedIdx;
+    } catch (e) {}
+    renderSlide();
+  </script>
+</body>
+</html>
